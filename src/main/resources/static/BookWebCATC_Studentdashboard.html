@@ -3,11 +3,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BookWebCATC | Student Library Portal &amp; Catalog</title>
+    <title>BookWebCATC | Student Library Portal</title>
+    <!-- Google Fonts: Fraunces (Academic Editorial Serif) + Plus Jakarta Sans (Clean UI Sans) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <style>
         :root {
+            --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
+            --font-sans: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+
+            --ink-primary: #0D2240;
+            --ink-secondary: #3E5573;
+            --sapphire-dark: #0A1E3D;
+            --sapphire-main: #154384;
+            --cyan-teal: #0E8AA8;
+            --crimson-burgundy: #8E2430;
+            --emerald-deep: #147A60;
             --catc-navy: #002366;
             --catc-royal: #0047AB;
             --catc-sky: #0099FF;
@@ -15,117 +29,493 @@
             --catc-gold-bright: #FDE047;
         }
 
-        body {
-            background:
-                    linear-gradient(135deg, rgba(4, 16, 44, 0.85), rgba(0, 44, 118, 0.78)),
-                    url('/images/catc-bg.jpg') center center / cover no-repeat fixed;
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        body.student-portal-body {
+            background-color: #13294B;
             min-height: 100vh;
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            color: #102A43;
+            font-family: var(--font-sans);
+            color: var(--ink-primary);
+            position: relative;
+            overflow-x: hidden;
         }
 
-        .catc-navbar {
-            background: rgba(5, 16, 42, 0.94);
-            backdrop-filter: blur(12px);
-            border-bottom: 3px solid var(--catc-gold);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+        /* =====================================================================
+           SOFT-FOCUS BOOKSHELF BACKDROP & SAPPHIRE / TEAL / CRIMSON ATMOSPHERE
+           ===================================================================== */
+        .library-backdrop-stage {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
         }
 
-        .brand-logo {
-            width: 42px;
-            height: 42px;
-            object-fit: cover;
-            border-radius: 10px;
-            border: 2px solid var(--catc-gold);
-            background: #FFFFFF;
+        .library-photo-layer {
+            position: absolute;
+            inset: -24px;
+            background-image:
+                    url("https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1920&q=85"),
+                    url("/images/catc-bg.jpg");
+            background-size: cover;
+            background-position: center;
+            filter: blur(2.5px) saturate(1.12) brightness(0.78);
+            transform: scale(1.03);
+            transition: transform 0.22s ease-out;
+            will-change: transform;
         }
 
-        .hero-card {
-            background: linear-gradient(125deg, rgba(0, 26, 78, 0.96), rgba(0, 71, 171, 0.92));
-            color: #FFFFFF;
-            border-radius: 22px;
-            border: 1px solid rgba(253, 224, 71, 0.45);
-            box-shadow: 0 20px 46px rgba(2, 12, 36, 0.4);
+        .library-light-wash {
+            position: absolute;
+            inset: 0;
+            background:
+                    radial-gradient(circle at 18% 15%, rgba(14, 138, 168, 0.34) 0%, transparent 46%),
+                    radial-gradient(circle at 85% 22%, rgba(142, 36, 48, 0.26) 0%, transparent 48%),
+                    linear-gradient(160deg, rgba(10, 26, 52, 0.56) 0%, rgba(19, 54, 98, 0.44) 52%, rgba(9, 21, 43, 0.66) 100%);
         }
 
-        .glass-panel {
-            background: rgba(255, 255, 255, 0.96);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.65);
-            border-radius: 20px;
-            box-shadow: 0 16px 38px rgba(3, 14, 40, 0.25);
+        .cursor-glow-layer {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(
+                    520px circle at var(--mouse-x, 50%) var(--mouse-y, 35%),
+                    rgba(56, 189, 248, 0.22),
+                    rgba(142, 36, 48, 0.10) 44%,
+                    transparent 72%
+            );
         }
 
-        .book-card {
-            background: #FFFFFF;
-            border: 1px solid #E2E8F0;
-            border-top: 4px solid var(--catc-navy);
-            border-radius: 16px;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-        }
-
-        .book-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 14px 28px rgba(0, 35, 102, 0.16);
-        }
-
-        .book-card.is-unavailable {
-            border-top-color: #DC2626;
-            background: #FFFBFB;
-        }
-
-        .btn-gold {
-            background: linear-gradient(135deg, #FDE047, var(--catc-gold));
-            color: #050E24;
-            font-weight: 700;
-            border: none;
-        }
-
-        .btn-gold:hover {
-            background: linear-gradient(135deg, #FACC15, #C29B27);
-            color: #050E24;
-        }
-
-        .slip-ticket {
-            background: linear-gradient(145deg, #FFFFFF, #F8FAFC);
-            border: 2px solid var(--catc-navy);
-            border-radius: 16px;
+        .bokeh-particles {
+            position: absolute;
+            inset: 0;
             overflow: hidden;
         }
 
-        .slip-ticket-header {
-            background: linear-gradient(120deg, var(--catc-navy), var(--catc-royal));
+        .bokeh-mote {
+            position: absolute;
+            bottom: -24px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(186, 230, 253, 0.9) 0%, rgba(14, 138, 168, 0.32) 62%, transparent 100%);
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+            animation: floatMote linear infinite;
+            opacity: 0;
+        }
+
+        @keyframes floatMote {
+            0% {
+                transform: translateY(0) translateX(0) scale(0.8);
+                opacity: 0;
+            }
+            18% {
+                opacity: var(--mote-opacity, 0.55);
+            }
+            82% {
+                opacity: var(--mote-opacity, 0.55);
+            }
+            100% {
+                transform: translateY(-106vh) translateX(var(--mote-drift, 24px)) scale(1.1);
+                opacity: 0;
+            }
+        }
+
+        .content-layer {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* =====================================================================
+           TOP NAVIGATION BAR
+           ===================================================================== */
+        .catc-navbar {
+            background: linear-gradient(90deg, rgba(244, 248, 253, 0.95) 0%, rgba(235, 246, 252, 0.95) 55%, rgba(248, 242, 245, 0.95) 100%);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(21, 67, 132, 0.16);
+            box-shadow: 0 8px 26px rgba(6, 16, 34, 0.24);
+        }
+
+        .navbar-top-accent {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--sapphire-main) 0%, var(--cyan-teal) 42%, var(--emerald-deep) 72%, var(--crimson-burgundy) 100%);
+        }
+
+        .side-brand-box {
+            width: 46px;
+            height: 46px;
+            border-radius: 13px;
+            border: 2px solid var(--cyan-teal);
+            background: linear-gradient(135deg, var(--sapphire-main), var(--cyan-teal));
+            box-shadow: 0 4px 14px rgba(14, 138, 168, 0.28);
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .side-brand-logo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .nav-brand-title {
+            font-family: var(--font-serif);
+            color: var(--ink-primary);
+            letter-spacing: -0.015em;
+        }
+
+        .nav-brand-subtitle {
+            color: var(--cyan-teal);
+            font-weight: 700;
+            font-size: 0.74rem;
+        }
+
+        .nav-student-trigger {
+            background: rgba(230, 240, 252, 0.85);
+            border: 1px solid rgba(21, 67, 132, 0.18);
+            border-radius: 12px;
+            padding: 5px 12px;
+            color: var(--ink-primary);
+            transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+        }
+
+        .nav-student-trigger:hover {
+            background: #E0F2FE;
+            border-color: var(--cyan-teal);
+            transform: translateY(-1px);
+        }
+
+        .btn-logout-pill {
+            background: linear-gradient(135deg, #FDECEF, #F9D8DF);
+            color: var(--crimson-burgundy);
+            border: 1px solid rgba(142, 36, 48, 0.35);
+            font-weight: 700;
+            transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease;
+        }
+
+        .btn-logout-pill:hover {
+            background: linear-gradient(135deg, var(--crimson-burgundy), #B83343);
             color: #FFFFFF;
-            padding: 12px 16px;
-            border-bottom: 3px solid var(--catc-gold);
+            transform: translateY(-1px);
+        }
+
+        /* =====================================================================
+           HERO BANNER, KPI PANELS & MAIN GLASS WORKSPACE
+           ===================================================================== */
+        .hero-banner {
+            background: linear-gradient(125deg, rgba(10, 30, 61, 0.96) 0%, rgba(21, 67, 132, 0.94) 55%, rgba(14, 138, 168, 0.90) 100%);
+            color: #FFFFFF;
+            border-radius: 24px;
+            border: 1px solid rgba(186, 230, 253, 0.45);
+            box-shadow: 0 22px 50px rgba(5, 15, 34, 0.42);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-banner::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #7DD3FC 0%, #34D399 52%, #FDA4AF 100%);
+        }
+
+        .hero-welcome-title {
+            font-family: var(--font-serif);
+            letter-spacing: -0.02em;
+        }
+
+        .student-id-pill {
+            background: linear-gradient(150deg, rgba(255, 255, 255, 0.16), rgba(186, 230, 253, 0.08));
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(186, 230, 253, 0.55);
+            border-radius: 18px;
+            padding: 15px 18px;
+        }
+
+        .kpi-panel {
+            border-radius: 20px;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 16px 36px rgba(5, 15, 34, 0.28);
+            transition: transform 0.22s ease, box-shadow 0.22s ease;
+        }
+
+        .kpi-panel:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 22px 44px rgba(5, 15, 34, 0.36);
+        }
+
+        .kpi-total {
+            background: linear-gradient(160deg, #F5F9FE 0%, #E1EEFC 100%);
+            border: 1px solid #B8D2F2;
+        }
+
+        .kpi-available {
+            background: linear-gradient(160deg, #F3FBF7 0%, #D9F2E6 100%);
+            border: 1px solid #A3D9BF;
+        }
+
+        .kpi-checkedout {
+            background: linear-gradient(160deg, #FDF4F6 0%, #FADCE2 100%);
+            border: 1px solid #E7B3BE;
+        }
+
+        .glass-panel {
+            background: linear-gradient(160deg, rgba(247, 250, 254, 0.97) 0%, rgba(238, 246, 252, 0.96) 100%);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            border-radius: 24px;
+            box-shadow: 0 20px 48px rgba(5, 15, 34, 0.32);
+        }
+
+        .nav-tabs {
+            border-bottom: 1.5px solid #D3E1F0;
+        }
+
+        .nav-tabs .nav-link {
+            color: var(--ink-secondary);
+            font-weight: 700;
+            border: none;
+            border-bottom: 3px solid transparent;
+            padding: 12px 18px;
+            transition: color 0.18s ease, border-color 0.18s ease;
+        }
+
+        .nav-tabs .nav-link:hover {
+            color: var(--sapphire-main);
+        }
+
+        .nav-tabs .nav-link.active {
+            color: var(--sapphire-main);
+            background: transparent;
+            border-bottom: 3px solid var(--cyan-teal);
+        }
+
+        .form-control,
+        .form-select {
+            border: 1.5px solid #C4D6EA;
+            border-radius: 12px;
+            background-color: rgba(255, 255, 255, 0.94);
+            color: var(--ink-primary);
+            font-weight: 500;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--cyan-teal);
+            box-shadow: 0 0 0 3.5px rgba(14, 138, 168, 0.2);
+        }
+
+        /* =====================================================================
+           BOOK FRONTPAGE / HARDCOVER EDITION STYLING
+           ===================================================================== */
+        .book-card {
+            position: relative;
+            border: 1px solid #C6D7EB;
+            border-radius: 8px 18px 18px 8px;
+            background:
+                    linear-gradient(155deg, #FBFBFD 0%, #EEF4FB 58%, #E3EEF9 100%);
+            box-shadow:
+                    -6px 0 0 -2px var(--sapphire-main),
+                    -8px 0 12px rgba(10, 26, 52, 0.22),
+                    0 12px 26px rgba(10, 26, 52, 0.12),
+                    inset 10px 0 14px -10px rgba(10, 26, 52, 0.25);
+            overflow: hidden;
+            transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease, border-color 0.26s ease;
+        }
+
+        .book-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 14px;
+            background: linear-gradient(90deg, rgba(10, 30, 61, 0.22), rgba(14, 138, 168, 0.08), transparent);
+            pointer-events: none;
+        }
+
+        .book-card::after {
+            content: "";
+            position: absolute;
+            inset: 8px 8px 8px 20px;
+            border: 1px dashed rgba(21, 67, 132, 0.2);
+            border-radius: 4px 12px 12px 4px;
+            pointer-events: none;
+        }
+
+        .book-card:hover {
+            transform: translateY(-6px) rotate(-0.4deg);
+            border-color: var(--cyan-teal);
+            box-shadow:
+                    -7px 0 0 -2px var(--cyan-teal),
+                    -10px 0 16px rgba(14, 138, 168, 0.28),
+                    0 20px 38px rgba(10, 26, 52, 0.22),
+                    inset 10px 0 14px -10px rgba(10, 26, 52, 0.28);
+        }
+
+        .book-card.unavailable {
+            border-color: #E7B8C1;
+            background: linear-gradient(155deg, #FFFDFD 0%, #FDF2F4 62%, #F9E3E8 100%);
+            box-shadow:
+                    -6px 0 0 -2px var(--crimson-burgundy),
+                    -8px 0 12px rgba(142, 36, 48, 0.18),
+                    0 12px 24px rgba(10, 26, 52, 0.1),
+                    inset 10px 0 14px -10px rgba(142, 36, 48, 0.18);
+        }
+
+        .book-card.unavailable::after {
+            border-color: rgba(142, 36, 48, 0.2);
+        }
+
+        .book-cover-inner {
+            position: relative;
+            z-index: 1;
+            padding-left: 10px;
+        }
+
+        .book-edition-stamp {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.66rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 3px 9px;
+            border-radius: 6px;
+            background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+            color: #6B3E07;
+            border: 1px solid rgba(200, 125, 20, 0.35);
+            margin-bottom: 8px;
+        }
+
+        .book-cover-title {
+            font-family: var(--font-serif);
+            font-size: 1.04rem;
+            font-weight: 700;
+            line-height: 1.28;
+            color: var(--ink-primary);
+            margin-bottom: 5px;
+        }
+
+        .book-cover-author {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--sapphire-main);
+            margin-bottom: 6px;
+        }
+
+        .book-cover-rule {
+            height: 2px;
+            width: 54px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--cyan-teal), var(--catc-gold));
+            margin-bottom: 8px;
+        }
+
+        .book-card.unavailable .book-cover-rule {
+            background: linear-gradient(90deg, var(--crimson-burgundy), #F472B6);
+        }
+
+        .btn-gold {
+            background: linear-gradient(95deg, var(--sapphire-main) 0%, var(--cyan-teal) 58%, var(--emerald-deep) 100%);
+            color: #FFFFFF;
+            font-weight: 800;
+            border: 1.5px solid rgba(186, 230, 253, 0.65);
+            box-shadow: 0 8px 18px rgba(21, 67, 132, 0.24);
+            transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+        }
+
+        .btn-gold:hover {
+            background: linear-gradient(95deg, var(--sapphire-main) 0%, var(--cyan-teal) 58%, var(--emerald-deep) 100%);
+            color: #FFFFFF;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(14, 138, 168, 0.34);
+            filter: brightness(1.05);
+        }
+
+        .profile-avatar-circle {
+            width: 76px;
+            height: 76px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--sapphire-main), var(--cyan-teal));
+            color: #FFFFFF;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            box-shadow: 0 10px 22px rgba(21, 67, 132, 0.28);
+        }
+
+        .profile-info-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 4px;
+            border-bottom: 1px solid #E2E8F0;
+        }
+
+        .profile-info-row:last-child {
+            border-bottom: none;
         }
     </style>
 </head>
-<body>
+<body class="student-portal-body">
+
+<!-- Soft-Focus Bookshelf Backdrop & Sapphire / Cyan / Crimson Atmosphere -->
+<div class="library-backdrop-stage" aria-hidden="true">
+    <div class="library-photo-layer" id="libraryParallaxLayer"></div>
+    <div class="library-light-wash"></div>
+    <div class="cursor-glow-layer" id="cursorGlowLayer"></div>
+    <div class="bokeh-particles" id="bokehParticles"></div>
+</div>
 
 <!-- Top Navbar -->
-<nav class="navbar navbar-expand-lg navbar-dark catc-navbar sticky-top px-3 px-lg-5 py-2">
+<nav class="navbar navbar-expand-lg catc-navbar sticky-top px-3 px-lg-5 py-2 content-layer">
+    <div class="navbar-top-accent" aria-hidden="true"></div>
     <div class="container-fluid">
-        <a class="navbar-brand d-flex align-items-center gap-3 m-0" href="/BookWebCATC.html">
-            <img src="/images/catc-logo.jpg" alt="CATC Logo" class="brand-logo">
+        <a class="navbar-brand d-flex align-items-center gap-3 m-0 text-decoration-none" href="/BookWebCATC.html">
+            <span class="side-brand-box" aria-hidden="true">
+                <img
+                        src="/images/catc-logo.jpg"
+                        alt="CAT College Logo"
+                        class="side-brand-logo"
+                        onerror="this.remove(); this.parentElement.innerHTML='<svg viewBox=\'0 0 36 36\' width=\'28\' height=\'28\' fill=\'none\' stroke=\'#FFFFFF\' stroke-width=\'2.2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><path d=\'M18 10C15.5 7.8 11.8 7 7.5 7.8v17.2c4.3-.8 8 0 10.5 2.2\'/><path d=\'M18 10c2.5-2.2 6.2-3 10.5-2.2V25c-4.3-.8-8 0-10.5 2.2\'/><line x1=\'18\' y1=\'10\' x2=\'18\' y2=\'27.2\'/></svg>';"
+                >
+            </span>
             <div>
-                <div class="fw-bold lh-1">BookWebCATC &bull; Student Portal</div>
-                <small class="text-info" style="font-size: 0.74rem;">CAT College Live Library Catalog &amp; Reservation</small>
+                <div class="fw-bold lh-1 nav-brand-title">BookWebCATC &bull; Student Portal</div>
+                <small class="nav-brand-subtitle">CAT College Library Catalog, Availability &amp; Borrowing Slip</small>
             </div>
         </a>
 
-        <div class="d-flex align-items-center gap-3 text-white mt-2 mt-lg-0">
-            <div class="text-end d-none d-md-block">
-                <div class="small fw-bold" id="studentNameNav">Jay Lauro Basquiñas</div>
-                <div class="text-info" style="font-size: 0.72rem;" id="studentCardNav">Card ID: C24-000111</div>
-            </div>
-            <span class="badge bg-info text-dark fw-bold px-3 py-2">STUDENT</span>
-            <form action="/logout" method="post" class="d-inline m-0" onsubmit="clearLocalSession()">
-                <button type="submit" class="btn btn-sm btn-outline-light rounded-pill px-3">
+        <div class="d-flex align-items-center gap-2 gap-sm-3 mt-2 mt-lg-0">
+            <button type="button"
+                    id="studentProfileTrigger"
+                    class="nav-student-trigger text-end"
+                    onclick="openStudentInfoModal()"
+                    title="View Student Info">
+                <div class="small fw-bold" id="studentNameNav">Student Member</div>
+                <div style="font-size: 0.72rem; color: var(--cyan-teal); font-weight: 700;" id="studentMetaNav">Card ID: C24-000111</div>
+            </button>
+            <span class="badge bg-info text-dark fw-bold px-3 py-2 rounded-pill">STUDENT</span>
+            <form action="/logout" method="post" class="d-inline m-0" onsubmit="clearStudentSession()">
+                <button type="submit" class="btn btn-sm btn-logout-pill rounded-pill px-3" title="Logout">
                     <i class="bi bi-box-arrow-right me-1"></i> Logout
                 </button>
             </form>
@@ -133,24 +523,25 @@
     </div>
 </nav>
 
-<div class="container py-4 py-lg-5">
-    <!-- Hero Banner -->
-    <div class="hero-card p-4 p-lg-5 mb-4">
-        <div class="row align-items-center g-3">
+<div class="container py-4 py-lg-5 content-layer">
+    <!-- Student Portal Header Banner -->
+    <div class="hero-banner p-4 p-lg-5 mb-4">
+        <div class="row align-items-center g-4">
             <div class="col-lg-8">
-                <span class="badge bg-warning text-dark fw-bold px-3 py-1 rounded-pill mb-2">
-                    COMPUTER ARTS TECHNOLOGICAL COLLEGE LIBRARY
+                <span class="badge bg-info text-dark fw-bold mb-2 px-3 py-1 rounded-pill">
+                    CAT COLLEGE STUDENT LIBRARY PORTAL
                 </span>
-                <h2 class="fw-bold mb-1" id="studentWelcomeTitle">Welcome, Student!</h2>
-                <p class="text-light opacity-85 mb-0">
-                    Browse real-time shelf availability across all academic departments. Request a borrow slip and save it directly to your phone or device.
+                <h2 class="fw-bold mb-2 hero-welcome-title">Welcome, <span id="heroStudentName">Student</span>!</h2>
+                <p class="text-light opacity-90 mb-0">
+                    Browse real-time shelf availability synced directly with the Librarian Desk, click <strong>Click to Borrow</strong> to generate a Borrowing Slip (PNG) for the counter, and track your active borrowed books.
                 </p>
             </div>
-            <div class="col-lg-4 text-lg-end">
-                <div class="d-inline-block text-start bg-white bg-opacity-10 border border-light border-opacity-25 rounded-4 px-4 py-3">
-                    <div class="small text-info">Active Library Card</div>
-                    <div class="fw-bold fs-5 text-warning" id="heroCardBadge">C24-000111</div>
-                    <div class="small text-light opacity-75" id="heroCourseBadge">BS Information Technology</div>
+            <div class="col-lg-4">
+                <div class="student-id-pill">
+                    <div class="small fw-bold text-uppercase mb-1" style="color: #7DD3FC;">Active Library Card</div>
+                    <div class="fs-5 fw-bold text-white" id="heroCardId">C24-000111</div>
+                    <div class="small" style="color: #A7F3D0; font-weight: 600;" id="heroCourseYear">BS Information Technology &bull; 3rd Year</div>
+                    <div class="small text-light opacity-75 mt-1" id="heroUsername">Username: student</div>
                 </div>
             </div>
         </div>
@@ -158,70 +549,192 @@
 
     <!-- KPI Row -->
     <div class="row g-3 mb-4">
-        <div class="col-4">
-            <div class="glass-panel p-3 text-center">
-                <div class="small text-muted fw-semibold">Total Library Books</div>
-                <div class="fs-3 fw-bold text-primary" id="stuTotalBooks">0</div>
+        <div class="col-12 col-md-4">
+            <div class="kpi-panel kpi-total p-3 h-100">
+                <div class="small fw-bold" style="color: var(--sapphire-main);">Total Library Books</div>
+                <div class="fs-3 fw-bold" style="color: var(--sapphire-dark);" id="stuKpiTotal">0</div>
             </div>
         </div>
-        <div class="col-4">
-            <div class="glass-panel p-3 text-center">
-                <div class="small text-muted fw-semibold">Available Now</div>
-                <div class="fs-3 fw-bold text-success" id="stuAvailableBooks">0</div>
+        <div class="col-6 col-md-4">
+            <div class="kpi-panel kpi-available p-3 h-100">
+                <div class="small fw-bold" style="color: var(--emerald-deep);">Available to Borrow</div>
+                <div class="fs-3 fw-bold text-success" id="stuKpiAvailable">0</div>
             </div>
         </div>
-        <div class="col-4">
-            <div class="glass-panel p-3 text-center">
-                <div class="small text-muted fw-semibold">Unavailable / Borrowed</div>
-                <div class="fs-3 fw-bold text-danger" id="stuUnavailableBooks">0</div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Filter & Search Bar -->
-    <div class="glass-panel p-4 mb-4">
-        <div class="row g-2 align-items-center">
-            <div class="col-md-5">
-                <input type="text" id="stuSearchInput" class="form-control" placeholder="Search book title, author, accession code, ISBN..." oninput="renderStudentCatalog()">
-            </div>
-            <div class="col-md-4">
-                <select id="stuDeptFilter" class="form-select" onchange="renderStudentCatalog()">
-                    <option value="">All Academic Departments</option>
-                    <option value="Computer Science & IT">Computer Science &amp; IT</option>
-                    <option value="Business & Accountancy">Business &amp; Accountancy</option>
-                    <option value="Engineering & Math">Engineering &amp; Math</option>
-                    <option value="Humanities & Literature">Humanities &amp; Literature</option>
-                    <option value="Science & Health">Science &amp; Health</option>
-                    <option value="Reference & Dictionaries">Reference &amp; Dictionaries</option>
-                </select>
-            </div>
-            <div class="col-md-3">
-                <select id="stuStatusFilter" class="form-select" onchange="renderStudentCatalog()">
-                    <option value="">All Availability</option>
-                    <option value="AVAILABLE">Available Only</option>
-                    <option value="UNAVAILABLE">Unavailable / Borrowed</option>
-                </select>
+        <div class="col-6 col-md-4">
+            <div class="kpi-panel kpi-checkedout p-3 h-100">
+                <div class="small fw-bold" style="color: var(--crimson-burgundy);">Currently Checked Out</div>
+                <div class="fs-3 fw-bold text-danger" id="stuKpiCheckedOut">0</div>
             </div>
         </div>
     </div>
 
-    <!-- Book Catalog Grid -->
-    <div class="row g-4" id="studentBooksGrid"></div>
+    <!-- Main Student Portal Tabs -->
+    <div class="glass-panel p-3 p-md-4">
+        <ul class="nav nav-tabs mb-4" id="studentPortalTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="tab-browse" data-bs-toggle="tab" data-bs-target="#pane-browse" type="button" role="tab">
+                    <i class="bi bi-search me-2"></i>Browse Library Catalog
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="tab-myloans" data-bs-toggle="tab" data-bs-target="#pane-myloans" type="button" role="tab">
+                    <i class="bi bi-journal-bookmark-fill me-2"></i>My Borrowed Books &amp; History
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <!-- TAB 1: BROWSE CATALOG -->
+            <div class="tab-pane fade show active" id="pane-browse" role="tabpanel">
+                <div class="row g-2 mb-4 align-items-center">
+                    <div class="col-md-5">
+                        <input type="text" id="studentSearchInput" class="form-control"
+                               placeholder="Search book title, author, accession code, or ISBN..." oninput="renderStudentCatalog()">
+                    </div>
+                    <div class="col-md-4">
+                        <select id="studentCategoryFilter" class="form-select" onchange="renderStudentCatalog()">
+                            <option value="">All Departments</option>
+                            <option value="Computer Science & IT">Computer Science &amp; IT</option>
+                            <option value="Business & Accountancy">Business &amp; Accountancy</option>
+                            <option value="Engineering & Math">Engineering &amp; Math</option>
+                            <option value="Humanities & Literature">Humanities &amp; Literature</option>
+                            <option value="Science & Health">Science &amp; Health</option>
+                            <option value="Reference & Dictionaries">Reference &amp; Dictionaries</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select id="studentAvailabilityFilter" class="form-select" onchange="renderStudentCatalog()">
+                            <option value="">All Availability</option>
+                            <option value="AVAILABLE">AVAILABLE Only</option>
+                            <option value="CHECKED OUT">UNAVAILABLE / Checked Out</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row g-3" id="studentCatalogGrid"></div>
+            </div>
+
+            <!-- TAB 2: MY BORROWED BOOKS -->
+            <div class="tab-pane fade" id="pane-myloans" role="tabpanel">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h5 class="fw-bold mb-0" style="color: var(--sapphire-main);">My Physical Borrowing Records</h5>
+                        <small class="text-muted">Records logged by the CATC Librarian Circulation Desk under your Card ID</small>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Accession</th>
+                            <th>Book Title</th>
+                            <th>Date Borrowed</th>
+                            <th>Return Due Date</th>
+                            <th>Status</th>
+                        </tr>
+                        </thead>
+                        <tbody id="studentLoansTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
-<!-- Borrowing Slip Modal (Save to Device / Phone) -->
-<div class="modal fade" id="borrowSlipModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content rounded-4 border-0 shadow">
-            <div class="modal-header bg-primary text-white rounded-top-4">
-                <h5 class="modal-title fw-bold"><i class="bi bi-ticket-perforated-fill me-2"></i>Library Borrowing Slip</h5>
+<!-- Student Info Modal (Opens when clicking Student Name in Navbar) -->
+<div class="modal fade" id="studentInfoModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+            <div class="modal-header text-white rounded-top-4" style="background: linear-gradient(95deg, var(--sapphire-main), var(--cyan-teal));">
+                <h5 class="modal-title fw-bold"><i class="bi bi-person-badge-fill me-2"></i>Student Info &amp; Profile</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
-            <div class="modal-body p-4" id="slipModalBody"></div>
-            <div class="modal-footer border-0 px-4 pb-4 d-flex justify-content-between">
-                <button type="button" class="btn btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">Close</button>
-                <button type="button" class="btn btn-gold rounded-pill px-4" onclick="downloadSlipImage()">
-                    <i class="bi bi-download me-1"></i> Save Slip to Device
+            <div class="modal-body p-4">
+                <div class="text-center pb-3 mb-3 border-bottom">
+                    <div class="profile-avatar-circle mb-2">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+                    <h5 class="fw-bold text-dark mb-1" id="profileDisplayName">CATC Student</h5>
+                    <div class="small text-muted" id="profileDisplaySub">BS Information Technology &bull; 3rd Year</div>
+                </div>
+
+                <h6 class="fw-bold text-dark mb-2">Personal Information</h6>
+
+                <div class="profile-info-row">
+                    <i class="bi bi-person-fill fs-5" style="color: var(--sapphire-main);"></i>
+                    <div>
+                        <div class="small text-muted">Full Name</div>
+                        <div class="fw-semibold text-dark" id="infoFullName">CATC Student</div>
+                    </div>
+                </div>
+
+                <div class="profile-info-row">
+                    <i class="bi bi-person-badge-fill fs-5" style="color: var(--cyan-teal);"></i>
+                    <div>
+                        <div class="small text-muted">Student ID / Library Card ID</div>
+                        <div class="fw-semibold text-dark" id="infoCardId">C24-000111</div>
+                    </div>
+                </div>
+
+                <div class="profile-info-row">
+                    <i class="bi bi-mortarboard-fill fs-5" style="color: var(--emerald-deep);"></i>
+                    <div>
+                        <div class="small text-muted">Course &amp; Year Level</div>
+                        <div class="fw-semibold text-dark" id="infoCourseYear">BS Information Technology &bull; 3rd Year</div>
+                    </div>
+                </div>
+
+                <div class="profile-info-row">
+                    <i class="bi bi-at fs-5" style="color: var(--sapphire-main);"></i>
+                    <div>
+                        <div class="small text-muted">Username</div>
+                        <div class="fw-semibold text-dark" id="infoUsername">student</div>
+                    </div>
+                </div>
+
+                <div class="profile-info-row">
+                    <i class="bi bi-telephone-fill text-success fs-5"></i>
+                    <div>
+                        <div class="small text-muted">Contact</div>
+                        <div class="fw-semibold text-dark" id="infoContact">Not set</div>
+                    </div>
+                </div>
+
+                <div class="profile-info-row">
+                    <i class="bi bi-envelope-fill fs-5" style="color: var(--crimson-burgundy);"></i>
+                    <div>
+                        <div class="small text-muted">Email</div>
+                        <div class="fw-semibold text-dark" id="infoEmail">Not set</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Borrowing Slip Modal (Downloadable PNG) -->
+<div class="modal fade" id="borrowingSlipModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+            <div class="modal-header text-white rounded-top-4" style="background: linear-gradient(95deg, var(--sapphire-main), var(--cyan-teal));">
+                <h5 class="modal-title fw-bold"><i class="bi bi-receipt me-2"></i>CATC Library Borrowing Slip</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center p-4">
+                <p class="small text-muted mb-3">
+                    Download this Borrowing Slip PNG and present it with your CATC Library Card at the circulation desk.
+                </p>
+                <canvas id="borrowingSlipCanvas" width="460" height="320" class="img-fluid border rounded-3 shadow-sm"></canvas>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-gold rounded-pill px-4" onclick="downloadBorrowingSlipPng()">
+                    <i class="bi bi-download me-1"></i> Download Slip (PNG)
                 </button>
             </div>
         </div>
@@ -231,24 +744,41 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
     const SHARED_CATALOG_KEY = "bookwebcatc_shared_books_v1";
+    const BORROW_LOG_KEY = "bookwebcatc_borrow_logs_v1";
+    const STUDENT_CARDS_KEY = "bookwebcatc_student_cards_v1";
+    const REGISTERED_ACCOUNTS_KEY = "bookwebcatc_registered_accounts_v1";
     const ACTIVE_SESSION_KEY = "bookwebcatc_active_user_v1";
 
     const FALLBACK_BOOKS = [
-        { id: "BK-001", accessionCode: "ACC-CS-001", isbn: "978-0132350884", title: "Clean Code: A Handbook of Agile Software Craftsmanship", author: "Robert C. Martin", category: "Computer Science & IT", status: "AVAILABLE" },
-        { id: "BK-002", accessionCode: "ACC-CS-002", isbn: "978-1617292545", title: "Spring Boot in Action", author: "Craig Walls", category: "Computer Science & IT", status: "AVAILABLE" },
-        { id: "BK-003", accessionCode: "ACC-CS-003", isbn: "978-0262033848", title: "Introduction to Algorithms", author: "Thomas H. Cormen", category: "Computer Science & IT", status: "CHECKED OUT" }
+        { id: "BK-001", accessionCode: "ACC-CS-001", isbn: "978-0132350884", title: "Clean Code: A Handbook of Agile Software Craftsmanship", author: "Robert C. Martin", category: "Computer Science & IT", editionTag: "CLEAN CODE / 1ST ED", description: "A handbook of agile software craftsmanship and clean coding practices.", status: "AVAILABLE" },
+        { id: "BK-002", accessionCode: "ACC-CS-002", isbn: "978-1617292545", title: "Spring Boot in Action", author: "Craig Walls", category: "Computer Science & IT", editionTag: "SPRING BOOT / ENTERPRISE", description: "Building production-ready Java applications with Spring Boot.", status: "AVAILABLE" },
+        { id: "BK-003", accessionCode: "ACC-CS-003", isbn: "978-0262033848", title: "Introduction to Algorithms", author: "Thomas H. Cormen", category: "Computer Science & IT", editionTag: "ALGORITHMS / 3RD ED", description: "Comprehensive guide to algorithms, data structures, and complexity analysis.", status: "CHECKED OUT" },
+        { id: "BK-021", accessionCode: "ACC-EM-021", isbn: "978-1260411355", title: "Engineering Economy", author: "Leland Blank & Anthony Tarquin", category: "Engineering & Math", editionTag: "ENG ECON / TIME VALUE", description: "Present worth, annual worth, rate of return, and depreciation.", status: "AVAILABLE" },
+        { id: "BK-025", accessionCode: "ACC-EM-025", isbn: "978-0123944245", title: "Digital Design and Computer Architecture", author: "David Harris & Sarah Harris", category: "Engineering & Math", editionTag: "DIGITAL / LOGIC & CPU", description: "Combinational/sequential logic and processor microarchitecture.", status: "AVAILABLE" },
+        { id: "BK-032", accessionCode: "ACC-HL-032", isbn: "978-9719801233", title: "The Life and Works of Jose Rizal", author: "Gregorio F. Zaide", category: "Humanities & Literature", editionTag: "RIZAL / BIOGRAPHY", description: "Biography, writings, and historical context of Jose Rizal.", status: "AVAILABLE" }
     ];
 
-    let activeStudent = {
-        fullName: "Jay Lauro Basquiñas",
+    let currentStudent = {
+        fullName: "CATC Student",
+        username: "student",
         cardId: "C24-000111",
-        course: "BS Information Technology"
+        course: "BS Information Technology",
+        yearLevel: "3rd Year",
+        contact: "",
+        email: ""
     };
 
-    let currentSlipData = null;
+    let selectedSlipBook = null;
 
-    function clearLocalSession() {
-        localStorage.removeItem(ACTIVE_SESSION_KEY);
+    function readStorageList(key, fallback = []) {
+        try {
+            const raw = localStorage.getItem(key);
+            if (!raw) return fallback;
+            const parsed = JSON.parse(raw);
+            return Array.isArray(parsed) ? parsed : fallback;
+        } catch (e) {
+            return fallback;
+        }
     }
 
     function escapeHtml(val) {
@@ -263,29 +793,44 @@
         return (status || "").toUpperCase().trim() === "AVAILABLE";
     }
 
-    function getSharedBooks() {
-        try {
-            const raw = localStorage.getItem(SHARED_CATALOG_KEY);
-            if (!raw) return FALLBACK_BOOKS;
-            const parsed = JSON.parse(raw);
-            return Array.isArray(parsed) && parsed.length > 0 ? parsed : FALLBACK_BOOKS;
-        } catch (e) {
-            return FALLBACK_BOOKS;
-        }
+    function clearStudentSession() {
+        localStorage.removeItem(ACTIVE_SESSION_KEY);
     }
 
-    async function loadActiveStudentProfile() {
+    function syncStudentHeaderAndInfo() {
+        const courseYearText = `${currentStudent.course || "CATC Program"} • ${currentStudent.yearLevel || "Enrolled"}`;
+        document.getElementById("studentNameNav").textContent = currentStudent.fullName;
+        document.getElementById("studentMetaNav").textContent = `Card ID: ${currentStudent.cardId}`;
+        document.getElementById("heroStudentName").textContent = currentStudent.fullName;
+        document.getElementById("heroCardId").textContent = currentStudent.cardId;
+        document.getElementById("heroCourseYear").textContent = courseYearText;
+        document.getElementById("heroUsername").textContent = `Username: ${currentStudent.username}`;
+
+        document.getElementById("profileDisplayName").textContent = currentStudent.fullName;
+        document.getElementById("profileDisplaySub").textContent = courseYearText;
+        document.getElementById("infoFullName").textContent = currentStudent.fullName;
+        document.getElementById("infoCardId").textContent = currentStudent.cardId;
+        document.getElementById("infoCourseYear").textContent = courseYearText;
+        document.getElementById("infoUsername").textContent = currentStudent.username;
+        document.getElementById("infoContact").textContent = currentStudent.contact || "Not set";
+        document.getElementById("infoEmail").textContent = currentStudent.email || "Not set";
+    }
+
+    function openStudentInfoModal() {
+        syncStudentHeaderAndInfo();
+        const modal = new bootstrap.Modal(document.getElementById("studentInfoModal"));
+        modal.show();
+    }
+
+    async function resolveActiveStudent() {
         try {
-            const rawUser = localStorage.getItem(ACTIVE_SESSION_KEY);
-            if (rawUser) {
-                const parsedUser = JSON.parse(rawUser);
-                if (parsedUser && parsedUser.fullName) {
-                    activeStudent = {
-                        fullName: parsedUser.fullName,
-                        cardId: parsedUser.cardId || "C24-000111",
-                        course: parsedUser.course || "CAT College Student"
-                    };
-                }
+            const saved = JSON.parse(localStorage.getItem(ACTIVE_SESSION_KEY) || "null");
+            if (saved && saved.username) {
+                currentStudent = {
+                    ...currentStudent,
+                    ...saved,
+                    cardId: saved.cardId || saved.password || currentStudent.cardId
+                };
             }
         } catch (e) {}
 
@@ -293,72 +838,86 @@
             const res = await fetch("/api/me");
             if (res.ok) {
                 const me = await res.json();
-                if (me && me.fullName) {
-                    activeStudent.fullName = me.fullName;
-                    if (me.cardId) activeStudent.cardId = me.cardId;
+                if (me && me.username) {
+                    const cards = readStorageList(STUDENT_CARDS_KEY, []);
+                    const matchedCard = cards.find(c => (c.username || "").toLowerCase() === me.username.toLowerCase());
+                    currentStudent = {
+                        ...currentStudent,
+                        ...(matchedCard || {}),
+                        username: me.username,
+                        fullName: me.fullName || (matchedCard && matchedCard.fullName) || me.username
+                    };
                 }
             }
         } catch (e) {}
 
-        document.getElementById("studentNameNav").textContent = activeStudent.fullName;
-        document.getElementById("studentCardNav").textContent = `Card ID: ${activeStudent.cardId}`;
-        document.getElementById("studentWelcomeTitle").textContent = `Welcome, ${activeStudent.fullName}!`;
-        document.getElementById("heroCardBadge").textContent = activeStudent.cardId;
-        document.getElementById("heroCourseBadge").textContent = activeStudent.course;
+        const accounts = readStorageList(REGISTERED_ACCOUNTS_KEY, []);
+        const matchedAccount = accounts.find(a => (a.username || "").toLowerCase() === (currentStudent.username || "").toLowerCase());
+        if (matchedAccount) {
+            currentStudent = {
+                ...currentStudent,
+                ...matchedAccount,
+                cardId: matchedAccount.cardId || currentStudent.cardId
+            };
+        }
+
+        syncStudentHeaderAndInfo();
     }
 
     function renderStudentCatalog() {
-        const books = getSharedBooks();
-        const total = books.length;
-        const availableCount = books.filter(b => isBookAvailable(b.status)).length;
-        const unavailableCount = total - availableCount;
+        const books = readStorageList(SHARED_CATALOG_KEY, FALLBACK_BOOKS);
+        const q = (document.getElementById("studentSearchInput").value || "").trim().toLowerCase();
+        const cat = document.getElementById("studentCategoryFilter").value;
+        const availFilter = document.getElementById("studentAvailabilityFilter").value;
 
-        document.getElementById("stuTotalBooks").textContent = total;
-        document.getElementById("stuAvailableBooks").textContent = availableCount;
-        document.getElementById("stuUnavailableBooks").textContent = unavailableCount;
-
-        const q = (document.getElementById("stuSearchInput").value || "").trim().toLowerCase();
-        const dept = document.getElementById("stuDeptFilter").value;
-        const statusFilter = document.getElementById("stuStatusFilter").value;
+        const availCount = books.filter(b => isBookAvailable(b.status)).length;
+        document.getElementById("stuKpiTotal").textContent = books.length;
+        document.getElementById("stuKpiAvailable").textContent = availCount;
+        document.getElementById("stuKpiCheckedOut").textContent = books.length - availCount;
 
         const filtered = books.filter(b => {
             const avail = isBookAvailable(b.status);
-            const matchesDept = !dept || b.category === dept;
-            const matchesStatus = !statusFilter ||
-                (statusFilter === "AVAILABLE" && avail) ||
-                (statusFilter === "UNAVAILABLE" && !avail);
-            const hay = `${b.accessionCode} ${b.title} ${b.author} ${b.category} ${b.isbn}`.toLowerCase();
-            return matchesDept && matchesStatus && (!q || hay.includes(q));
+            const norm = avail ? "AVAILABLE" : "CHECKED OUT";
+            const matchCat = !cat || b.category === cat;
+            const matchAvail = !availFilter || norm === availFilter;
+            const hay = `${b.title} ${b.author} ${b.accessionCode} ${b.isbn} ${b.category} ${b.editionTag || ""}`.toLowerCase();
+            return matchCat && matchAvail && (!q || hay.includes(q));
         });
 
-        const grid = document.getElementById("studentBooksGrid");
+        const grid = document.getElementById("studentCatalogGrid");
         if (!filtered.length) {
-            grid.innerHTML = `<div class="col-12"><div class="glass-panel p-5 text-center text-muted">No matching books found.</div></div>`;
+            grid.innerHTML = `<div class="col-12 text-center text-muted py-5">No matching books found in the CATC catalog.</div>`;
             return;
         }
 
         grid.innerHTML = filtered.map(b => {
             const avail = isBookAvailable(b.status);
+            const stampLabel = b.editionTag || b.category;
             return `
                 <div class="col-md-6 col-lg-4">
-                    <div class="book-card ${avail ? "" : "is-unavailable"} p-4">
-                        <div>
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="badge bg-light text-dark border">${escapeHtml(b.accessionCode)}</span>
+                    <div class="book-card ${avail ? "" : "unavailable"} p-3 h-100 d-flex flex-column justify-content-between">
+                        <div class="book-cover-inner">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                <span class="badge bg-light text-dark border"><i class="bi bi-bookmark-fill me-1"></i>${escapeHtml(b.accessionCode)}</span>
                                 <span class="badge ${avail ? "bg-success" : "bg-danger"} rounded-pill px-3">
                                     ${avail ? "AVAILABLE" : "UNAVAILABLE"}
                                 </span>
                             </div>
-                            <h6 class="fw-bold text-dark mb-1">${escapeHtml(b.title)}</h6>
-                            <div class="small text-muted mb-2">by ${escapeHtml(b.author)}</div>
-                            <div class="small text-primary fw-semibold mb-2">${escapeHtml(b.category)}</div>
-                            <p class="small text-secondary mb-3">${escapeHtml(b.description || "Available for CAT College student borrowing at the main library desk.")}</p>
+                            <div class="book-edition-stamp"><i class="bi bi-journal-text"></i> ${escapeHtml(stampLabel)}</div>
+                            <h6 class="book-cover-title">${escapeHtml(b.title)}</h6>
+                            <div class="book-cover-author"><i class="bi bi-pen me-1"></i>${escapeHtml(b.author)}</div>
+                            <div class="book-cover-rule"></div>
+                            <div class="small text-muted mb-2">${escapeHtml(b.category)} &bull; ISBN: ${escapeHtml(b.isbn || "N/A")}</div>
+                            <p class="small text-secondary mb-3">${escapeHtml(b.description || "")}</p>
                         </div>
-                        <div class="pt-2 border-top d-flex justify-content-between align-items-center">
-                            <small class="text-muted">ISBN: ${escapeHtml(b.isbn || "N/A")}</small>
+                        <div class="book-cover-inner">
                             ${avail
-                ? `<button type="button" class="btn btn-sm btn-gold rounded-pill px-3" onclick="openBorrowSlip('${escapeHtml(b.id)}')">Request Borrow Slip</button>`
-                : `<button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" disabled>Checked Out</button>`
+                ? `<button type="button" class="btn btn-gold btn-sm w-100 rounded-pill py-2" onclick="openBorrowingSlip('${escapeHtml(b.id)}')">
+                                       <i class="bi bi-journal-plus me-1"></i> Click to Borrow
+                                   </button>`
+                : `<button type="button" class="btn btn-outline-secondary btn-sm w-100 rounded-pill py-2" disabled>
+                                       Currently Checked Out
+                                   </button>`
             }
                         </div>
                     </div>
@@ -366,176 +925,166 @@
         }).join("");
     }
 
-    function openBorrowSlip(bookId) {
-        const books = getSharedBooks();
-        const b = books.find(item => item.id === bookId);
-        if (!b || !isBookAvailable(b.status)) {
-            renderStudentCatalog();
+    function renderStudentLoans() {
+        const logs = readStorageList(BORROW_LOG_KEY, []);
+        const myLogs = logs.filter(l =>
+            (l.studentNo || "").toLowerCase() === (currentStudent.cardId || "").toLowerCase() ||
+            (l.studentName || "").toLowerCase() === (currentStudent.fullName || "").toLowerCase()
+        );
+
+        const tbody = document.getElementById("studentLoansTableBody");
+        if (!myLogs.length) {
+            tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-4">No borrowing records under your Library Card yet.</td></tr>`;
             return;
         }
 
-        const refNo = "SLIP-" + String(Date.now()).slice(-6);
-        const today = new Date().toISOString().slice(0, 10);
-
-        currentSlipData = {
-            refNo,
-            studentName: activeStudent.fullName,
-            cardId: activeStudent.cardId,
-            course: activeStudent.course,
-            bookTitle: b.title,
-            bookAuthor: b.author,
-            accessionCode: b.accessionCode,
-            category: b.category,
-            dateRequested: today
-        };
-
-        document.getElementById("slipModalBody").innerHTML = `
-            <div class="slip-ticket">
-                <div class="slip-ticket-header d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="fw-bold small">COMPUTER ARTS TECHNOLOGICAL COLLEGE</div>
-                        <div class="small text-warning fw-semibold">LIBRARY BORROWING SLIP</div>
-                    </div>
-                    <span class="badge bg-warning text-dark fw-bold">${refNo}</span>
-                </div>
-                <div class="p-3">
-                    <div class="small mb-1"><strong>Student Name:</strong> ${escapeHtml(currentSlipData.studentName)}</div>
-                    <div class="small mb-1"><strong>Library Card No.:</strong> ${escapeHtml(currentSlipData.cardId)}</div>
-                    <div class="small mb-1"><strong>Book Title:</strong> ${escapeHtml(currentSlipData.bookTitle)}</div>
-                    <div class="small mb-1"><strong>Author:</strong> ${escapeHtml(currentSlipData.bookAuthor)}</div>
-                    <div class="small mb-1"><strong>Accession Code:</strong> ${escapeHtml(currentSlipData.accessionCode)}</div>
-                    <div class="small mb-0"><strong>Date Requested:</strong> ${currentSlipData.dateRequested}</div>
-                </div>
-            </div>
-            <div id="slipSavedBanner" class="alert alert-success py-2 px-3 small rounded-3 mt-3 mb-0 d-none">
-                <i class="bi bi-check-circle-fill me-1"></i> Borrow slip saved to your device! Show this image at the Librarian desk.
-            </div>
-            <p class="small text-muted mt-3 mb-0">
-                Tap <strong>Save Slip to Device</strong> to download a copy of this slip to your phone or computer, then present it at the CATC Library desk.
-            </p>`;
-
-        const modal = new bootstrap.Modal(document.getElementById("borrowSlipModal"));
-        modal.show();
+        tbody.innerHTML = myLogs.map(l => {
+            const active = l.status === "CHECKED OUT";
+            return `
+                <tr>
+                    <td><span class="badge bg-light text-dark border">${escapeHtml(l.accessionCode)}</span></td>
+                    <td class="fw-semibold text-dark">${escapeHtml(l.bookTitle)}</td>
+                    <td>${escapeHtml(l.borrowDate)}</td>
+                    <td>${escapeHtml(l.returnDate)}</td>
+                    <td>
+                        <span class="badge ${active ? "bg-warning text-dark" : "bg-success"} rounded-pill px-3">
+                            ${escapeHtml(l.status)}
+                        </span>
+                    </td>
+                </tr>`;
+        }).join("");
     }
 
-    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
-        const words = String(text || "").split(" ");
-        let line = "";
-        let currentY = y;
+    function openBorrowingSlip(bookId) {
+        const books = readStorageList(SHARED_CATALOG_KEY, FALLBACK_BOOKS);
+        const book = books.find(b => b.id === bookId);
+        if (!book) return;
+        selectedSlipBook = book;
 
-        for (let n = 0; n < words.length; n++) {
-            const testLine = line + words[n] + " ";
-            const metrics = ctx.measureText(testLine);
-            if (metrics.width > maxWidth && n > 0) {
-                ctx.fillText(line.trim(), x, currentY);
-                line = words[n] + " ";
-                currentY += lineHeight;
-            } else {
-                line = testLine;
-            }
-        }
-        ctx.fillText(line.trim(), x, currentY);
-        return currentY + lineHeight;
-    }
-
-    function downloadSlipImage() {
-        if (!currentSlipData) return;
-
-        const canvas = document.createElement("canvas");
-        canvas.width = 760;
-        canvas.height = 520;
+        const canvas = document.getElementById("borrowingSlipCanvas");
         const ctx = canvas.getContext("2d");
 
-        // Card background
         ctx.fillStyle = "#FFFFFF";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        // Outer border
-        ctx.strokeStyle = "#002366";
-        ctx.lineWidth = 8;
-        ctx.strokeRect(12, 12, canvas.width - 24, canvas.height - 24);
+        ctx.fillStyle = "#154384";
+        ctx.fillRect(0, 0, canvas.width, 64);
 
-        // Header banner
-        ctx.fillStyle = "#002366";
-        ctx.fillRect(16, 16, canvas.width - 32, 96);
+        ctx.fillStyle = "#7DD3FC";
+        ctx.font = "bold 16px Plus Jakarta Sans, Segoe UI, sans-serif";
+        ctx.fillText("BOOKWEBCATC • PHYSICAL BORROWING SLIP", 20, 30);
 
-        // Gold accent stripe
-        ctx.fillStyle = "#D4AF37";
-        ctx.fillRect(16, 112, canvas.width - 32, 8);
-
-        // Header text
         ctx.fillStyle = "#FFFFFF";
-        ctx.font = "bold 20px Segoe UI, Arial, sans-serif";
-        ctx.fillText("COMPUTER ARTS TECHNOLOGICAL COLLEGE", 36, 56);
+        ctx.font = "12px Plus Jakarta Sans, Segoe UI, sans-serif";
+        ctx.fillText("Computer Arts Technological College Library", 20, 50);
 
-        ctx.fillStyle = "#FDE047";
-        ctx.font = "bold 16px Segoe UI, Arial, sans-serif";
-        ctx.fillText("OFFICIAL LIBRARY BORROWING CONFIRMATION SLIP", 36, 86);
+        ctx.fillStyle = "#0D2240";
+        ctx.font = "bold 13px Plus Jakarta Sans, Segoe UI, sans-serif";
+        ctx.fillText(`Student: ${currentStudent.fullName}`, 20, 96);
+        ctx.fillText(`Library Card ID: ${currentStudent.cardId}`, 20, 120);
 
-        // Reference pill
-        ctx.fillStyle = "#FDE047";
-        ctx.fillRect(canvas.width - 195, 42, 155, 36);
-        ctx.fillStyle = "#050E24";
-        ctx.font = "bold 16px Courier New, monospace";
-        ctx.fillText(currentSlipData.refNo, canvas.width - 180, 66);
+        ctx.strokeStyle = "#CBD5E1";
+        ctx.beginPath();
+        ctx.moveTo(20, 138);
+        ctx.lineTo(440, 138);
+        ctx.stroke();
 
-        // Body details
-        let y = 160;
-        const labelX = 40;
-        const valueX = 235;
-        const maxValWidth = canvas.width - valueX - 40;
+        ctx.font = "bold 13px Plus Jakarta Sans, Segoe UI, sans-serif";
+        ctx.fillStyle = "#0E8AA8";
+        ctx.fillText(`Accession: ${book.accessionCode}`, 20, 166);
 
-        const rows = [
-            ["Student Name:", currentSlipData.studentName],
-            ["Library Card ID:", currentSlipData.cardId],
-            ["Book Title:", currentSlipData.bookTitle],
-            ["Author:", currentSlipData.bookAuthor],
-            ["Accession Code:", currentSlipData.accessionCode],
-            ["Date Requested:", currentSlipData.dateRequested]
-        ];
+        ctx.fillStyle = "#0D2240";
+        ctx.fillText(`Title: ${book.title.slice(0, 44)}`, 20, 192);
+        ctx.font = "12px Plus Jakarta Sans, Segoe UI, sans-serif";
+        ctx.fillText(`Author: ${book.author}`, 20, 216);
+        ctx.fillText(`Date Generated: ${new Date().toISOString().slice(0, 10)}`, 20, 240);
 
-        rows.forEach(([label, val]) => {
-            ctx.fillStyle = "#475569";
-            ctx.font = "bold 16px Segoe UI, Arial, sans-serif";
-            ctx.fillText(label, labelX, y);
+        ctx.fillStyle = "#EEF6FC";
+        ctx.fillRect(20, 260, 420, 40);
+        ctx.fillStyle = "#0D2240";
+        ctx.font = "11px Plus Jakarta Sans, Segoe UI, sans-serif";
+        ctx.fillText("Present this slip at the CATC Librarian Desk to check out book.", 32, 284);
 
-            ctx.fillStyle = "#0F172A";
-            ctx.font = "600 16px Segoe UI, Arial, sans-serif";
-            y = wrapCanvasText(ctx, val, valueX, y, maxValWidth, 24) + 12;
-        });
+        const modal = new bootstrap.Modal(document.getElementById("borrowingSlipModal"));
+        modal.show();
+    }
 
-        // Footer bar
-        ctx.fillStyle = "#F1F5F9";
-        ctx.fillRect(16, canvas.height - 68, canvas.width - 32, 52);
-        ctx.fillStyle = "#002366";
-        ctx.font = "bold 14px Segoe UI, Arial, sans-serif";
-        ctx.fillText("Present this saved slip & CATC Library Card at the Circulation Desk.", 36, canvas.height - 36);
-
-        // Trigger download to device / phone
+    function downloadBorrowingSlipPng() {
+        const canvas = document.getElementById("borrowingSlipCanvas");
         const link = document.createElement("a");
-        link.download = `BookWebCATC_${currentSlipData.refNo}_${currentSlipData.accessionCode}.png`;
+        const code = selectedSlipBook ? selectedSlipBook.accessionCode : "SLIP";
+        link.download = `BookWebCATC_Slip_${code}.png`;
         link.href = canvas.toDataURL("image/png");
-        document.body.appendChild(link);
         link.click();
-        document.body.removeChild(link);
+    }
 
-        const banner = document.getElementById("slipSavedBanner");
-        if (banner) banner.classList.remove("d-none");
+    /**
+     * Generates floating sky-cyan light motes in the background.
+     */
+    function initLibraryBokeh() {
+        const container = document.getElementById("bokehParticles");
+        if (!container) return;
+
+        const moteCount = 20;
+        for (let i = 0; i < moteCount; i++) {
+            const mote = document.createElement("span");
+            mote.className = "bokeh-mote";
+
+            const size = (Math.random() * 7 + 4).toFixed(1);
+            const left = (Math.random() * 100).toFixed(2);
+            const duration = (Math.random() * 14 + 12).toFixed(1);
+            const delay = (-Math.random() * 20).toFixed(1);
+            const drift = ((Math.random() - 0.5) * 70).toFixed(0);
+            const opacity = (Math.random() * 0.4 + 0.3).toFixed(2);
+
+            mote.style.width = `${size}px`;
+            mote.style.height = `${size}px`;
+            mote.style.left = `${left}%`;
+            mote.style.animationDuration = `${duration}s`;
+            mote.style.animationDelay = `${delay}s`;
+            mote.style.setProperty("--mote-drift", `${drift}px`);
+            mote.style.setProperty("--mote-opacity", opacity);
+
+            container.appendChild(mote);
+        }
+    }
+
+    /**
+     * Subtle cursor light glow & bookshelf parallax depth.
+     */
+    function initBackdropMotion() {
+        const parallaxLayer = document.getElementById("libraryParallaxLayer");
+        const glowLayer = document.getElementById("cursorGlowLayer");
+
+        window.addEventListener("mousemove", (e) => {
+            if (glowLayer) {
+                glowLayer.style.setProperty("--mouse-x", `${e.clientX}px`);
+                glowLayer.style.setProperty("--mouse-y", `${e.clientY}px`);
+            }
+
+            if (parallaxLayer) {
+                const xRatio = e.clientX / window.innerWidth;
+                const yRatio = e.clientY / window.innerHeight;
+                const moveX = (0.5 - xRatio) * 16;
+                const moveY = (0.5 - yRatio) * 12;
+                parallaxLayer.style.transform = `scale(1.03) translate3d(${moveX}px, ${moveY}px, 0)`;
+            }
+        });
     }
 
     window.addEventListener("storage", (e) => {
-        if (e.key === SHARED_CATALOG_KEY) {
+        if (e.key === SHARED_CATALOG_KEY || e.key === BORROW_LOG_KEY) {
             renderStudentCatalog();
+            renderStudentLoans();
         }
     });
 
-    window.addEventListener("catcCatalogUpdated", () => {
+    document.addEventListener("DOMContentLoaded", async () => {
+        initLibraryBokeh();
+        initBackdropMotion();
+        await resolveActiveStudent();
         renderStudentCatalog();
-    });
-
-    document.addEventListener("DOMContentLoaded", () => {
-        loadActiveStudentProfile();
-        renderStudentCatalog();
+        renderStudentLoans();
     });
 </script>
 </body>

@@ -4,10 +4,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BookWebCATC | Librarian Physical Circulation, Catalog &amp; Library Card Registry</title>
+    <!-- Google Fonts: Fraunces (Academic Editorial Serif) + Plus Jakarta Sans (Clean UI Sans) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <style>
         :root {
+            --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
+            --font-sans: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+
+            --ink-primary: #0D2240;
+            --ink-secondary: #3E5573;
+            --sapphire-dark: #0A1E3D;
+            --sapphire-main: #154384;
+            --cyan-teal: #0E8AA8;
+            --crimson-burgundy: #8E2430;
+            --emerald-deep: #147A60;
             --catc-navy: #002366;
             --catc-royal: #0047AB;
             --catc-sky: #0099FF;
@@ -16,102 +30,329 @@
             --catc-slate: #0F172A;
         }
 
-        body {
-            background:
-                    linear-gradient(135deg, rgba(4, 16, 44, 0.84), rgba(0, 44, 118, 0.76)),
-                    url('/images/catc-bg.jpg') center center / cover no-repeat fixed;
-            min-height: 100vh;
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            color: #102A43;
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
         }
 
+        body.librarian-console-body {
+            background-color: #13294B;
+            min-height: 100vh;
+            font-family: var(--font-sans);
+            color: var(--ink-primary);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* =====================================================================
+           SOFT-FOCUS BOOKSHELF BACKDROP & SAPPHIRE / TEAL / CRIMSON ATMOSPHERE
+           ===================================================================== */
+        .library-backdrop-stage {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .library-photo-layer {
+            position: absolute;
+            inset: -24px;
+            background-image:
+                    url("https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1920&q=85"),
+                    url("/images/catc-bg.jpg");
+            background-size: cover;
+            background-position: center;
+            filter: blur(2.5px) saturate(1.12) brightness(0.78);
+            transform: scale(1.03);
+            transition: transform 0.22s ease-out;
+            will-change: transform;
+        }
+
+        .library-light-wash {
+            position: absolute;
+            inset: 0;
+            background:
+                    radial-gradient(circle at 18% 15%, rgba(14, 138, 168, 0.34) 0%, transparent 46%),
+                    radial-gradient(circle at 85% 22%, rgba(142, 36, 48, 0.26) 0%, transparent 48%),
+                    linear-gradient(160deg, rgba(10, 26, 52, 0.56) 0%, rgba(19, 54, 98, 0.44) 52%, rgba(9, 21, 43, 0.66) 100%);
+        }
+
+        .cursor-glow-layer {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(
+                    520px circle at var(--mouse-x, 50%) var(--mouse-y, 35%),
+                    rgba(56, 189, 248, 0.22),
+                    rgba(142, 36, 48, 0.10) 44%,
+                    transparent 72%
+            );
+        }
+
+        .bokeh-particles {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+        }
+
+        .bokeh-mote {
+            position: absolute;
+            bottom: -24px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(186, 230, 253, 0.9) 0%, rgba(14, 138, 168, 0.32) 62%, transparent 100%);
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+            animation: floatMote linear infinite;
+            opacity: 0;
+        }
+
+        @keyframes floatMote {
+            0% {
+                transform: translateY(0) translateX(0) scale(0.8);
+                opacity: 0;
+            }
+            18% {
+                opacity: var(--mote-opacity, 0.55);
+            }
+            82% {
+                opacity: var(--mote-opacity, 0.55);
+            }
+            100% {
+                transform: translateY(-106vh) translateX(var(--mote-drift, 24px)) scale(1.1);
+                opacity: 0;
+            }
+        }
+
+        .content-layer {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* =====================================================================
+           TOP NAVIGATION BAR
+           ===================================================================== */
         .catc-navbar {
-            background: rgba(5, 16, 42, 0.94);
-            backdrop-filter: blur(12px);
-            border-bottom: 3px solid var(--catc-gold);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(90deg, rgba(244, 248, 253, 0.95) 0%, rgba(235, 246, 252, 0.95) 55%, rgba(248, 242, 245, 0.95) 100%);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(21, 67, 132, 0.16);
+            box-shadow: 0 8px 26px rgba(6, 16, 34, 0.24);
+        }
+
+        .navbar-top-accent {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--sapphire-main) 0%, var(--cyan-teal) 42%, var(--emerald-deep) 72%, var(--crimson-burgundy) 100%);
+        }
+
+        .side-brand-box {
+            width: 46px;
+            height: 46px;
+            border-radius: 13px;
+            border: 2px solid var(--cyan-teal);
+            background: linear-gradient(135deg, var(--sapphire-main), var(--cyan-teal));
+            box-shadow: 0 4px 14px rgba(14, 138, 168, 0.28);
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
         }
 
         .side-brand-logo {
-            width: 42px;
-            height: 42px;
+            width: 100%;
+            height: 100%;
             object-fit: cover;
-            border-radius: 10px;
-            border: 2px solid var(--catc-gold);
-            background: #FFFFFF;
+            display: block;
         }
 
-        .glass-panel {
-            background: rgba(255, 255, 255, 0.96);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.65);
-            border-radius: 20px;
-            box-shadow: 0 16px 40px rgba(0, 15, 45, 0.25);
+        .nav-brand-title {
+            font-family: var(--font-serif);
+            color: var(--ink-primary);
+            letter-spacing: -0.015em;
         }
 
-        .hero-banner {
-            background: linear-gradient(120deg, rgba(0, 26, 78, 0.96), rgba(0, 71, 171, 0.92));
+        .nav-brand-subtitle {
+            color: var(--cyan-teal);
+            font-weight: 700;
+            font-size: 0.74rem;
+        }
+
+        .btn-logout-pill {
+            background: linear-gradient(135deg, #FDECEF, #F9D8DF);
+            color: var(--crimson-burgundy);
+            border: 1px solid rgba(142, 36, 48, 0.35);
+            font-weight: 700;
+            transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease;
+        }
+
+        .btn-logout-pill:hover {
+            background: linear-gradient(135deg, var(--crimson-burgundy), #B83343);
             color: #FFFFFF;
-            border-radius: 22px;
-            border: 1px solid rgba(212, 175, 55, 0.5);
-            box-shadow: 0 18px 42px rgba(0, 12, 36, 0.38);
+            transform: translateY(-1px);
+        }
+
+        /* =====================================================================
+           HERO BANNER, KPI PANELS & WORKSPACE PANELS
+           ===================================================================== */
+        .hero-banner {
+            background: linear-gradient(125deg, rgba(10, 30, 61, 0.96) 0%, rgba(21, 67, 132, 0.94) 55%, rgba(14, 138, 168, 0.90) 100%);
+            color: #FFFFFF;
+            border-radius: 24px;
+            border: 1px solid rgba(186, 230, 253, 0.45);
+            box-shadow: 0 22px 50px rgba(5, 15, 34, 0.42);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-banner::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #7DD3FC 0%, #34D399 52%, #FDA4AF 100%);
+        }
+
+        .hero-heading-title {
+            font-family: var(--font-serif);
+            letter-spacing: -0.02em;
         }
 
         .hero-badge-box {
-            background: rgba(255, 255, 255, 0.12);
-            border: 1px solid rgba(255, 255, 255, 0.24);
-            border-radius: 16px;
+            background: linear-gradient(150deg, rgba(255, 255, 255, 0.16), rgba(186, 230, 253, 0.08));
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(186, 230, 253, 0.55);
+            border-radius: 18px;
             padding: 14px 18px;
         }
 
-        .hero-badge-box img {
+        .hero-logo-frame {
             width: 60px;
             height: 60px;
+            border-radius: 14px;
+            border: 2px solid #7DD3FC;
+            background: linear-gradient(135deg, var(--sapphire-main), var(--cyan-teal));
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .hero-logo-frame img {
+            width: 100%;
+            height: 100%;
             object-fit: cover;
-            border-radius: 12px;
-            border: 2px solid var(--catc-gold);
-            background: #FFFFFF;
+            display: block;
+        }
+
+        .kpi-panel {
+            border-radius: 20px;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 16px 36px rgba(5, 15, 34, 0.28);
+            transition: transform 0.22s ease, box-shadow 0.22s ease;
+        }
+
+        .kpi-panel:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 22px 44px rgba(5, 15, 34, 0.36);
+        }
+
+        .kpi-books {
+            background: linear-gradient(160deg, #F5F9FE 0%, #E1EEFC 100%);
+            border: 1px solid #B8D2F2;
+        }
+
+        .kpi-avail {
+            background: linear-gradient(160deg, #F3FBF7 0%, #D9F2E6 100%);
+            border: 1px solid #A3D9BF;
+        }
+
+        .kpi-out {
+            background: linear-gradient(160deg, #FDF4F6 0%, #FADCE2 100%);
+            border: 1px solid #E7B3BE;
+        }
+
+        .kpi-cards {
+            background: linear-gradient(160deg, #F2FAFD 0%, #D6EFF8 100%);
+            border: 1px solid #9CD4E8;
+        }
+
+        .glass-panel {
+            background: linear-gradient(160deg, rgba(247, 250, 254, 0.97) 0%, rgba(238, 246, 252, 0.96) 100%);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            border-radius: 24px;
+            box-shadow: 0 20px 48px rgba(5, 15, 34, 0.32);
+        }
+
+        .nav-tabs {
+            border-bottom: 1.5px solid #D3E1F0;
         }
 
         .nav-tabs .nav-link {
-            color: #334155;
-            font-weight: 600;
+            color: var(--ink-secondary);
+            font-weight: 700;
             border: none;
             border-bottom: 3px solid transparent;
             padding: 12px 18px;
+            transition: color 0.18s ease, border-color 0.18s ease;
         }
 
         .nav-tabs .nav-link:hover {
-            color: var(--catc-navy);
+            color: var(--sapphire-main);
         }
 
         .nav-tabs .nav-link.active {
-            color: var(--catc-navy);
+            color: var(--sapphire-main);
             background: transparent;
-            border-bottom: 3px solid var(--catc-gold);
+            border-bottom: 3px solid var(--cyan-teal);
         }
 
         .desk-form-card {
-            background: #F8FAFC;
-            border: 1px solid #E2E8F0;
-            border-top: 4px solid var(--catc-navy);
-            border-radius: 16px;
+            background: linear-gradient(165deg, #F8FBFF 0%, #EEF5FC 100%);
+            border: 1px solid #C8D9EE;
+            border-top: 4px solid var(--sapphire-main);
+            border-radius: 18px;
             padding: 20px;
+            box-shadow: 0 10px 24px rgba(10, 26, 52, 0.08);
+        }
+
+        .form-control,
+        .form-select {
+            border: 1.5px solid #C4D6EA;
+            border-radius: 10px;
+            background-color: rgba(255, 255, 255, 0.95);
+            color: var(--ink-primary);
+            font-weight: 500;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--cyan-teal);
+            box-shadow: 0 0 0 3.5px rgba(14, 138, 168, 0.2);
         }
 
         .catc-library-card {
-            background: linear-gradient(145deg, #FFFFFF 0%, #F1F5F9 100%);
-            border: 2.5px solid var(--catc-navy);
+            background: linear-gradient(145deg, #FFFFFF 0%, #EEF5FC 100%);
+            border: 2.5px solid var(--sapphire-main);
             border-radius: 18px;
             overflow: hidden;
-            box-shadow: 0 14px 30px rgba(0, 23, 68, 0.22);
+            box-shadow: 0 14px 30px rgba(10, 26, 52, 0.22);
         }
 
         .catc-card-header {
-            background: linear-gradient(120deg, var(--catc-navy), var(--catc-royal));
+            background: linear-gradient(120deg, var(--sapphire-dark), var(--sapphire-main) 58%, var(--cyan-teal));
             color: #FFFFFF;
             padding: 12px 18px;
-            border-bottom: 3px solid var(--catc-gold);
+            border-bottom: 3px solid #7DD3FC;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -122,27 +363,27 @@
             width: 44px;
             height: 44px;
             border-radius: 10px;
-            border: 2px solid var(--catc-gold);
+            border: 2px solid #7DD3FC;
             background: #FFFFFF;
             object-fit: cover;
         }
 
         .catc-card-body {
             padding: 18px 20px;
-            color: #0F172A;
+            color: var(--ink-primary);
         }
 
         .catc-card-photo-box {
             width: 82px;
             height: 92px;
             border-radius: 12px;
-            border: 2px solid var(--catc-navy);
-            background: #E2E8F0;
+            border: 2px solid var(--sapphire-main);
+            background: #E3EFFB;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            color: var(--catc-navy);
+            color: var(--sapphire-main);
             flex-shrink: 0;
         }
 
@@ -150,7 +391,7 @@
             font-family: 'Courier New', monospace;
             letter-spacing: 3px;
             font-weight: 800;
-            background: #0F172A;
+            background: var(--sapphire-dark);
             color: #FFFFFF;
             padding: 4px 10px;
             border-radius: 6px;
@@ -159,21 +400,21 @@
         }
 
         .catc-card-footer {
-            background: #002366;
+            background: var(--sapphire-dark);
             color: #FFFFFF;
             padding: 8px 18px;
             font-size: 0.74rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-top: 2px solid var(--catc-gold);
+            border-top: 2px solid var(--cyan-teal);
         }
 
         .table thead th {
             font-size: 0.78rem;
             text-transform: uppercase;
             letter-spacing: 0.04em;
-            color: #475569;
+            color: var(--ink-secondary);
             white-space: nowrap;
         }
 
@@ -183,17 +424,20 @@
         }
 
         .btn-gold {
-            background: linear-gradient(135deg, #FDE047, var(--catc-gold));
-            color: #0F172A;
-            font-weight: 700;
-            border: none;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            background: linear-gradient(95deg, var(--sapphire-main) 0%, var(--cyan-teal) 58%, var(--emerald-deep) 100%);
+            color: #FFFFFF;
+            font-weight: 800;
+            border: 1.5px solid rgba(186, 230, 253, 0.65);
+            box-shadow: 0 8px 18px rgba(21, 67, 132, 0.24);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
         }
 
         .btn-gold:hover {
-            background: linear-gradient(135deg, #FACC15, #C29B27);
-            color: #0F172A;
+            background: linear-gradient(95deg, var(--sapphire-main) 0%, var(--cyan-teal) 58%, var(--emerald-deep) 100%);
+            color: #FFFFFF;
             transform: translateY(-1px);
+            box-shadow: 0 12px 24px rgba(14, 138, 168, 0.34);
+            filter: brightness(1.05);
         }
 
         .sync-toast {
@@ -201,9 +445,9 @@
             bottom: 22px;
             right: 22px;
             z-index: 1080;
-            background: rgba(5, 18, 48, 0.96);
+            background: rgba(10, 26, 52, 0.96);
             color: #FFFFFF;
-            border: 1px solid rgba(253, 224, 71, 0.65);
+            border: 1px solid rgba(125, 211, 252, 0.65);
             border-left: 5px solid #22C55E;
             border-radius: 14px;
             padding: 12px 18px;
@@ -240,27 +484,43 @@
         }
     </style>
 </head>
-<body>
+<body class="librarian-console-body">
+
+<!-- Soft-Focus Bookshelf Backdrop & Sapphire / Cyan / Crimson Atmosphere -->
+<div class="library-backdrop-stage" aria-hidden="true">
+    <div class="library-photo-layer" id="libraryParallaxLayer"></div>
+    <div class="library-light-wash"></div>
+    <div class="cursor-glow-layer" id="cursorGlowLayer"></div>
+    <div class="bokeh-particles" id="bokehParticles"></div>
+</div>
 
 <!-- Top Navbar -->
-<nav class="navbar navbar-expand-lg navbar-dark catc-navbar sticky-top px-3 px-lg-5 py-2">
+<nav class="navbar navbar-expand-lg catc-navbar sticky-top px-3 px-lg-5 py-2 content-layer">
+    <div class="navbar-top-accent" aria-hidden="true"></div>
     <div class="container-fluid">
-        <a class="navbar-brand d-flex align-items-center gap-3 m-0" href="/BookWebCATC.html">
-            <img src="/images/catc-logo.jpg" alt="CAT College Logo" class="side-brand-logo">
+        <a class="navbar-brand d-flex align-items-center gap-3 m-0 text-decoration-none" href="/BookWebCATC.html">
+            <span class="side-brand-box" aria-hidden="true">
+                <img
+                        src="/images/catc-logo.jpg"
+                        alt="CAT College Logo"
+                        class="side-brand-logo"
+                        onerror="this.remove(); this.parentElement.innerHTML='<svg viewBox=\'0 0 36 36\' width=\'28\' height=\'28\' fill=\'none\' stroke=\'#FFFFFF\' stroke-width=\'2.2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><path d=\'M18 10C15.5 7.8 11.8 7 7.5 7.8v17.2c4.3-.8 8 0 10.5 2.2\'/><path d=\'M18 10c2.5-2.2 6.2-3 10.5-2.2V25c-4.3-.8-8 0-10.5 2.2\'/><line x1=\'18\' y1=\'10\' x2=\'18\' y2=\'27.2\'/></svg>';"
+                >
+            </span>
             <div>
-                <div class="fw-bold lh-1">BookWebCATC &bull; Librarian Console</div>
-                <small class="text-info" style="font-size: 0.74rem;">Physical Borrowing Desk, Catalog Publishing &amp; Library Card Registry</small>
+                <div class="fw-bold lh-1 nav-brand-title">BookWebCATC &bull; Librarian Console</div>
+                <small class="nav-brand-subtitle">Physical Borrowing Desk, Catalog Publishing &amp; Library Card Registry</small>
             </div>
         </a>
 
-        <div class="d-flex align-items-center gap-3 text-white mt-2 mt-lg-0">
+        <div class="d-flex align-items-center gap-3 mt-2 mt-lg-0">
             <div class="text-end d-none d-md-block">
-                <div class="small fw-bold" id="librarianNameNav">Engr. Jerelle Flores</div>
-                <div class="text-info" style="font-size: 0.72rem;" id="librarianMetaNav">Head Librarian &bull; CATC Main Library</div>
+                <div class="small fw-bold" style="color: var(--ink-primary);" id="librarianNameNav">Engr. Jerelle Flores</div>
+                <div style="font-size: 0.72rem; color: var(--cyan-teal); font-weight: 700;" id="librarianMetaNav">Head Librarian &bull; CATC Main Library</div>
             </div>
-            <span class="badge bg-warning text-dark fw-bold px-3 py-2">LIBRARIAN</span>
+            <span class="badge bg-info text-dark fw-bold px-3 py-2 rounded-pill">LIBRARIAN</span>
             <form action="/logout" method="post" class="d-inline m-0" onsubmit="clearLocalSession()">
-                <button type="submit" class="btn btn-sm btn-outline-light rounded-pill px-3" title="Logout">
+                <button type="submit" class="btn btn-sm btn-logout-pill rounded-pill px-3" title="Logout">
                     <i class="bi bi-box-arrow-right me-1"></i> Logout
                 </button>
             </form>
@@ -268,26 +528,32 @@
     </div>
 </nav>
 
-<div class="container py-4 py-lg-5">
+<div class="container py-4 py-lg-5 content-layer">
     <!-- Hero Header -->
     <div class="hero-banner p-4 p-lg-5 mb-4">
         <div class="row align-items-center g-4">
             <div class="col-lg-8">
-                <span class="badge bg-warning text-dark fw-bold mb-2 px-3 py-1 rounded-pill">
+                <span class="badge bg-info text-dark fw-bold mb-2 px-3 py-1 rounded-pill">
                     CAT COLLEGE PHYSICAL LIBRARY CIRCULATION &amp; MEMBER REGISTRY
                 </span>
-                <h2 class="fw-bold mb-2">Librarian Desk, Catalog &amp; Card File</h2>
-                <p class="text-light opacity-85 mb-0">
+                <h2 class="fw-bold mb-2 hero-heading-title">Librarian Desk, Catalog &amp; Card File</h2>
+                <p class="text-light opacity-90 mb-0">
                     Record walk-in physical borrowings (automatically sets book to <strong>CHECKED OUT / UNAVAILABLE</strong> on Student Dashboard), switch returned books back to <strong>AVAILABLE</strong>, post catalog books, and register official CATC Library Cards.
                 </p>
             </div>
             <div class="col-lg-4">
                 <div class="hero-badge-box d-flex align-items-center gap-3">
-                    <img src="/images/catc-logo.jpg" alt="CATC Emblem">
+                    <span class="hero-logo-frame" aria-hidden="true">
+                        <img
+                                src="/images/catc-logo.jpg"
+                                alt="CATC Emblem"
+                                onerror="this.remove(); this.parentElement.innerHTML='<svg viewBox=\'0 0 36 36\' width=\'30\' height=\'30\' fill=\'none\' stroke=\'#FFFFFF\' stroke-width=\'2.2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><path d=\'M18 10C15.5 7.8 11.8 7 7.5 7.8v17.2c4.3-.8 8 0 10.5 2.2\'/><path d=\'M18 10c2.5-2.2 6.2-3 10.5-2.2V25c-4.3-.8-8 0-10.5 2.2\'/><line x1=\'18\' y1=\'10\' x2=\'18\' y2=\'27.2\'/></svg>';"
+                        >
+                    </span>
                     <div>
                         <div class="fw-bold text-white">Walk-In Circulation Desk</div>
-                        <div class="small text-info">Live Sync to Student Portal</div>
-                        <div class="small text-light opacity-75">Card Registry &amp; Catalog Control</div>
+                        <div class="small" style="color: #7DD3FC; font-weight: 700;">Live Sync to Student Portal</div>
+                        <div class="small text-light opacity-80">Card Registry &amp; Catalog Control</div>
                     </div>
                 </div>
             </div>
@@ -297,27 +563,27 @@
     <!-- Summary KPI Cards -->
     <div class="row g-3 mb-4">
         <div class="col-6 col-md-3">
-            <div class="glass-panel p-3 h-100">
-                <div class="small text-muted fw-semibold">Total Catalog Books</div>
-                <div class="fs-3 fw-bold text-primary" id="kpiTotalBooks">0</div>
+            <div class="kpi-panel kpi-books p-3 h-100">
+                <div class="small fw-bold" style="color: var(--sapphire-main);">Total Catalog Books</div>
+                <div class="fs-3 fw-bold" style="color: var(--sapphire-dark);" id="kpiTotalBooks">0</div>
             </div>
         </div>
         <div class="col-6 col-md-3">
-            <div class="glass-panel p-3 h-100">
-                <div class="small text-muted fw-semibold">Available on Shelf</div>
+            <div class="kpi-panel kpi-avail p-3 h-100">
+                <div class="small fw-bold" style="color: var(--emerald-deep);">Available on Shelf</div>
                 <div class="fs-3 fw-bold text-success" id="kpiAvailable">0</div>
             </div>
         </div>
         <div class="col-6 col-md-3">
-            <div class="glass-panel p-3 h-100">
-                <div class="small text-muted fw-semibold">Checked Out (Unavailable)</div>
-                <div class="fs-3 fw-bold text-warning" id="kpiCheckedOut">0</div>
+            <div class="kpi-panel kpi-out p-3 h-100">
+                <div class="small fw-bold" style="color: var(--crimson-burgundy);">Checked Out (Unavailable)</div>
+                <div class="fs-3 fw-bold text-danger" id="kpiCheckedOut">0</div>
             </div>
         </div>
         <div class="col-6 col-md-3">
-            <div class="glass-panel p-3 h-100">
-                <div class="small text-muted fw-semibold">Registered Card Holders</div>
-                <div class="fs-3 fw-bold text-info" id="kpiCardsIssued">0</div>
+            <div class="kpi-panel kpi-cards p-3 h-100">
+                <div class="small fw-bold" style="color: var(--cyan-teal);">Registered Card Holders</div>
+                <div class="fs-3 fw-bold" style="color: var(--sapphire-main);" id="kpiCardsIssued">0</div>
             </div>
         </div>
     </div>
@@ -355,8 +621,8 @@
                     <div class="col-lg-4">
                         <div class="desk-form-card h-100">
                             <div class="d-flex align-items-center justify-content-between mb-2">
-                                <h5 class="fw-bold text-primary mb-0">Physical Borrowing Form</h5>
-                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Walk-In Desk</span>
+                                <h5 class="fw-bold mb-0" style="color: var(--sapphire-main);">Physical Borrowing Form</h5>
+                                <span class="badge bg-info text-dark">Walk-In Desk</span>
                             </div>
                             <p class="small text-muted mb-3">
                                 Confirm physical borrowing here—the selected book will immediately show as <strong>UNAVAILABLE</strong> on the Student Dashboard.
@@ -406,7 +672,7 @@
                     <div class="col-lg-8">
                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                             <div>
-                                <h5 class="fw-bold text-primary mb-0">Physical Borrowing &amp; Return Log</h5>
+                                <h5 class="fw-bold mb-0" style="color: var(--sapphire-main);">Physical Borrowing &amp; Return Log</h5>
                                 <small class="text-muted">Click <strong>Mark Returned</strong> when returned so the book becomes <strong>AVAILABLE</strong> again on Student Dashboard</small>
                             </div>
                             <div class="d-flex gap-2">
@@ -444,8 +710,8 @@
                     <div class="col-lg-4">
                         <div class="desk-form-card h-100">
                             <div class="d-flex align-items-center justify-content-between mb-2">
-                                <h5 class="fw-bold text-primary mb-0" id="catalogFormTitle">Post New Book to Catalog</h5>
-                                <span class="badge bg-warning text-dark">Synced to Student</span>
+                                <h5 class="fw-bold mb-0" style="color: var(--sapphire-main);" id="catalogFormTitle">Post New Book to Catalog</h5>
+                                <span class="badge bg-info text-dark">Synced to Student</span>
                             </div>
                             <p class="small text-muted mb-3" id="catalogFormSubtitle">
                                 Post a new book into the CATC catalog—it will immediately appear on the Student Dashboard.
@@ -507,7 +773,7 @@
                                 </div>
 
                                 <div class="d-flex gap-2">
-                                    <button type="submit" class="btn btn-primary btn-sm flex-grow-1 rounded-pill py-2 fw-semibold" id="saveBookBtn">
+                                    <button type="submit" class="btn btn-gold btn-sm flex-grow-1 rounded-pill py-2" id="saveBookBtn">
                                         <i class="bi bi-plus-circle me-1"></i> Post Book to Catalog
                                     </button>
                                     <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3 d-none" id="cancelEditBookBtn" onclick="resetCatalogForm()">
@@ -567,7 +833,7 @@
                 <div class="row g-4 mb-4">
                     <div class="col-lg-5">
                         <div class="desk-form-card h-100">
-                            <h5 class="fw-bold text-primary mb-1">Register Student &amp; Issue Library Card</h5>
+                            <h5 class="fw-bold mb-1" style="color: var(--sapphire-main);">Register Student &amp; Issue Library Card</h5>
                             <p class="small text-muted mb-3">Once created, the student can immediately sign in on the Login Dashboard using their Username and Card ID / Password.</p>
 
                             <form id="createStudentAccountForm" onsubmit="createStudentAccountAndCard(event)">
@@ -612,17 +878,17 @@
 
                                 <div class="row g-2 mb-3">
                                     <div class="col-6">
-                                        <label class="form-label small fw-semibold">Contact Number <span class="text-danger">*</span></label>
-                                        <input type="text" id="newAccContact" class="form-control form-control-sm" placeholder="+63 918 555 0199" required>
+                                        <label class="form-label small fw-semibold">Contact No. (Optional)</label>
+                                        <input type="text" id="newAccContact" class="form-control form-control-sm" placeholder="09XX-XXX-XXXX">
                                     </div>
                                     <div class="col-6">
-                                        <label class="form-label small fw-semibold">CATC Email <span class="text-danger">*</span></label>
-                                        <input type="email" id="newAccEmail" class="form-control form-control-sm" placeholder="m.santos@catc.edu.ph" required>
+                                        <label class="form-label small fw-semibold">Email (Optional)</label>
+                                        <input type="email" id="newAccEmail" class="form-control form-control-sm" placeholder="student@catc.edu.ph">
                                     </div>
                                 </div>
 
-                                <button type="submit" class="btn btn-primary w-100 rounded-pill fw-semibold">
-                                    <i class="bi bi-card-heading me-1"></i> Create Account &amp; Issue Library Card
+                                <button type="submit" class="btn btn-gold w-100 rounded-pill py-2">
+                                    <i class="bi bi-person-plus-fill me-1"></i> Create Account &amp; Issue Card
                                 </button>
                             </form>
                         </div>
@@ -630,12 +896,9 @@
 
                     <div class="col-lg-7">
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <div>
-                                <h5 class="fw-bold text-primary mb-0">Official CATC Library Card Preview</h5>
-                                <small class="text-muted">Click <strong>Preview Card</strong> on any registered student below, then print or issue.</small>
-                            </div>
-                            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="window.print()">
-                                <i class="bi bi-printer me-1"></i> Print Card
+                            <h5 class="fw-bold mb-0" style="color: var(--sapphire-main);">Official CATC Library Card Preview</h5>
+                            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="printCurrentCard()">
+                                <i class="bi bi-printer me-1"></i> Print Previewed Card
                             </button>
                         </div>
 
@@ -643,69 +906,108 @@
                             <div class="catc-library-card">
                                 <div class="catc-card-header">
                                     <div class="d-flex align-items-center gap-3">
-                                        <img src="/images/catc-logo.jpg" alt="CATC Logo">
+                                        <span class="hero-logo-frame" style="width: 44px; height: 44px; border-radius: 10px;" aria-hidden="true">
+                                            <img
+                                                    src="/images/catc-logo.jpg"
+                                                    alt="CATC Logo"
+                                                    id="cardPreviewLogo"
+                                                    onerror="this.remove(); this.parentElement.innerHTML='<svg viewBox=\'0 0 36 36\' width=\'26\' height=\'26\' fill=\'none\' stroke=\'#FFFFFF\' stroke-width=\'2.2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><path d=\'M18 10C15.5 7.8 11.8 7 7.5 7.8v17.2c4.3-.8 8 0 10.5 2.2\'/><path d=\'M18 10c2.5-2.2 6.2-3 10.5-2.2V25c-4.3-.8-8 0-10.5 2.2\'/><line x1=\'18\' y1=\'10\' x2=\'18\' y2=\'27.2\'/></svg>';"
+                                            >
+                                        </span>
                                         <div>
-                                            <div class="fw-bold small text-uppercase" style="letter-spacing: 0.04em;">Computer Arts Technological College</div>
-                                            <div class="small text-warning fw-semibold">OFFICIAL STUDENT LIBRARY CARD</div>
+                                            <div class="fw-bold small text-uppercase" style="letter-spacing: 0.05em; color: #7DD3FC;">Computer Arts Technological College</div>
+                                            <div class="fw-bold fs-6">OFFICIAL STUDENT LIBRARY CARD</div>
                                         </div>
                                     </div>
-                                    <span class="badge bg-success rounded-pill px-3" id="cardStatusBadge">ACTIVE</span>
+                                    <span class="badge bg-success px-3 py-1 rounded-pill" id="cardPreviewStatus">ACTIVE</span>
                                 </div>
+
                                 <div class="catc-card-body">
-                                    <div class="d-flex gap-3 align-items-center">
+                                    <div class="d-flex gap-3 align-items-start">
                                         <div class="catc-card-photo-box">
-                                            <i class="bi bi-person-fill fs-2"></i>
-                                            <small class="fw-bold" style="font-size: 0.65rem;">CATC ID</small>
+                                            <i class="bi bi-person-bounding-box fs-2"></i>
+                                            <small class="fw-bold" style="font-size: 0.65rem;">MEMBER ID</small>
                                         </div>
                                         <div class="flex-grow-1">
-                                            <div class="fw-bold fs-5 text-dark" id="cardHolderName">Jay Lauro Basquiñas</div>
-                                            <div class="small text-muted" id="cardHolderCourseYear">BS Information Technology &bull; 3rd Year</div>
-                                            <div class="small mt-1"><strong>Card No.:</strong> <span id="cardHolderNo">C24-000111</span> &bull; <strong>User:</strong> <span id="cardHolderUser">jaylauro</span></div>
-                                            <div class="small text-muted" id="cardHolderContactEmail">+63 917 555 0148 &bull; jaylauro@catc.edu.ph</div>
+                                            <div class="small text-muted fw-semibold">CARDHOLDER NAME</div>
+                                            <div class="fs-5 fw-bold mb-1" style="color: var(--sapphire-dark);" id="cardPreviewName">Jay Lauro Basquiñas</div>
+
+                                            <div class="row g-2 small">
+                                                <div class="col-6">
+                                                    <span class="text-muted">Card / Student ID:</span><br>
+                                                    <strong id="cardPreviewId">C24-000111</strong>
+                                                </div>
+                                                <div class="col-6">
+                                                    <span class="text-muted">Username:</span><br>
+                                                    <strong id="cardPreviewUsername">jbasquinas</strong>
+                                                </div>
+                                                <div class="col-8">
+                                                    <span class="text-muted">Course:</span><br>
+                                                    <strong id="cardPreviewCourse">BS Information Technology</strong>
+                                                </div>
+                                                <div class="col-4">
+                                                    <span class="text-muted">Year Level:</span><br>
+                                                    <strong id="cardPreviewYear">3rd Year</strong>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
-                                    <div class="mt-3 pt-2 border-top d-flex justify-content-between align-items-center">
-                                        <span class="catc-card-barcode" id="cardHolderBarcode">C24-000111</span>
-                                        <small class="text-muted">Issued: <span id="cardIssuedDate">2026-11-23</span></small>
+
+                                    <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 pt-2 border-top">
+                                        <div>
+                                            <div class="small text-muted" style="font-size: 0.72rem;">LIBRARY BARCODE / SERIAL</div>
+                                            <span class="catc-card-barcode" id="cardPreviewBarcode">CATC-24-000111</span>
+                                        </div>
+                                        <div class="text-end small">
+                                            <div class="text-muted" style="font-size: 0.72rem;">VALID THRU</div>
+                                            <strong id="cardPreviewValidThru">AY 2026-2027</strong>
+                                        </div>
                                     </div>
                                 </div>
+
                                 <div class="catc-card-footer">
-                                    <span>Present card at CATC Library Circulation Desk</span>
-                                    <span class="text-warning fw-semibold">BookWebCATC</span>
+                                    <span>Present card at CATC Circulation Desk</span>
+                                    <span class="fw-bold" style="color: #7DD3FC;">BookWebCATC</span>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Registered Student Accounts & Card Registry Table -->
-                <div class="mt-4">
-                    <h6 class="fw-bold text-primary mb-2">Registered Student Accounts &amp; Library Card Directory</h6>
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
-                            <thead class="table-light">
-                            <tr>
-                                <th>Card / Student No.</th>
-                                <th>Student Name &amp; Username</th>
-                                <th>Course &amp; Year</th>
-                                <th>Contact &amp; Email</th>
-                                <th>Card Status</th>
-                                <th class="text-end">Card Actions</th>
-                            </tr>
-                            </thead>
-                            <tbody id="studentDirectoryTableBody"></tbody>
-                        </table>
+                <!-- Registered Student Accounts & Library Cards Table -->
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div>
+                        <h5 class="fw-bold mb-0" style="color: var(--sapphire-main);">Registered Student Accounts &amp; Library Card File</h5>
+                        <small class="text-muted">Manage student login credentials, card status, and preview/print official cards</small>
                     </div>
+                    <input type="text" id="cardSearchInput" class="form-control form-control-sm" style="max-width: 280px;"
+                           placeholder="Search student name, username, card ID, course..." oninput="renderStudentCardsTable()">
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Card ID</th>
+                            <th>Student Name &amp; Username</th>
+                            <th>Course &amp; Year</th>
+                            <th>Contact / Email</th>
+                            <th>Status</th>
+                            <th class="text-end">Card Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody id="studentCardsTableBody"></tbody>
+                    </table>
                 </div>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Sync Notification -->
-<div id="syncToast" class="sync-toast" role="status">
+<!-- Live Sync Toast -->
+<div class="sync-toast" id="syncToast" role="status" aria-live="polite">
     <i class="bi bi-check-circle-fill text-success fs-5"></i>
-    <span id="syncToastText">Catalog synced with Student Dashboard</span>
+    <span id="syncToastText">Synced with Student Dashboard.</span>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -716,129 +1018,48 @@
     const REGISTERED_ACCOUNTS_KEY = "bookwebcatc_registered_accounts_v1";
     const ACTIVE_SESSION_KEY = "bookwebcatc_active_user_v1";
 
-    const DEFAULT_60_BOOKS = [
+    const DEFAULT_BOOKS = [
         { id: "BK-001", accessionCode: "ACC-CS-001", isbn: "978-0132350884", title: "Clean Code: A Handbook of Agile Software Craftsmanship", author: "Robert C. Martin", category: "Computer Science & IT", editionTag: "CLEAN CODE / 1ST ED", description: "A handbook of agile software craftsmanship and clean coding practices.", status: "AVAILABLE" },
         { id: "BK-002", accessionCode: "ACC-CS-002", isbn: "978-1617292545", title: "Spring Boot in Action", author: "Craig Walls", category: "Computer Science & IT", editionTag: "SPRING BOOT / ENTERPRISE", description: "Building production-ready Java applications with Spring Boot.", status: "AVAILABLE" },
         { id: "BK-003", accessionCode: "ACC-CS-003", isbn: "978-0262033848", title: "Introduction to Algorithms", author: "Thomas H. Cormen", category: "Computer Science & IT", editionTag: "ALGORITHMS / 3RD ED", description: "Comprehensive guide to algorithms, data structures, and complexity analysis.", status: "CHECKED OUT" },
-        { id: "BK-004", accessionCode: "ACC-CS-004", isbn: "978-0201633610", title: "Design Patterns: Elements of Reusable Object-Oriented Software", author: "Erich Gamma et al.", category: "Computer Science & IT", editionTag: "OOP / DESIGN PATTERNS", description: "Classic object-oriented software design patterns reference.", status: "AVAILABLE" },
-        { id: "BK-005", accessionCode: "ACC-CS-005", isbn: "978-0078022159", title: "Database System Concepts", author: "Abraham Silberschatz", category: "Computer Science & IT", editionTag: "DBMS / RELATIONAL SQL", description: "Relational databases, indexing, transactions, and storage architecture.", status: "AVAILABLE" },
-        { id: "BK-006", accessionCode: "ACC-CS-006", isbn: "978-0133594140", title: "Computer Networking: A Top-Down Approach", author: "James F. Kurose", category: "Computer Science & IT", editionTag: "NETWORKING / TCP-IP", description: "Internet protocols from application layer down to physical link.", status: "CHECKED OUT" },
-        { id: "BK-007", accessionCode: "ACC-CS-007", isbn: "978-1118063330", title: "Operating System Concepts", author: "Abraham Silberschatz", category: "Computer Science & IT", editionTag: "OS / CONCURRENCY", description: "Process scheduling, memory management, file systems, and synchronization.", status: "AVAILABLE" },
-        { id: "BK-008", accessionCode: "ACC-CS-008", isbn: "978-0134685991", title: "Effective Java", author: "Joshua Bloch", category: "Computer Science & IT", editionTag: "JAVA / BEST PRACTICES", description: "Essential idioms and best practices for modern Java programming.", status: "AVAILABLE" },
-        { id: "BK-009", accessionCode: "ACC-CS-009", isbn: "978-1118008188", title: "Web Development with HTML, CSS, and JavaScript", author: "Jon Duckett", category: "Computer Science & IT", editionTag: "WEB DEV / FRONTEND", description: "Foundational web markup, styling, and interactive scripting.", status: "AVAILABLE" },
-        { id: "BK-010", accessionCode: "ACC-CS-010", isbn: "978-0134610993", title: "Artificial Intelligence: A Modern Approach", author: "Stuart Russell & Peter Norvig", category: "Computer Science & IT", editionTag: "AI / SEARCH & LOGIC", description: "Intelligent agents, problem solving, and machine learning foundations.", status: "AVAILABLE" },
-        { id: "BK-011", accessionCode: "ACC-BA-011", isbn: "978-9719814011", title: "Intermediate Accounting Vol. 1", author: "Conrado T. Robles", category: "Business & Accountancy", editionTag: "ACCOUNTING / VOL 1", description: "Financial accounting standards, cash, receivables, and inventory.", status: "AVAILABLE" },
-        { id: "BK-012", accessionCode: "ACC-BA-012", isbn: "978-9719814028", title: "Intermediate Accounting Vol. 2", author: "Conrado T. Robles", category: "Business & Accountancy", editionTag: "ACCOUNTING / VOL 2", description: "Non-current assets, liabilities, equity, and financial reporting.", status: "CHECKED OUT" },
-        { id: "BK-013", accessionCode: "ACC-BA-013", isbn: "978-0134472454", title: "Principles of Marketing", author: "Philip Kotler & Gary Armstrong", category: "Business & Accountancy", editionTag: "MARKETING / STRATEGY", description: "Customer value creation, market segmentation, and brand positioning.", status: "AVAILABLE" },
-        { id: "BK-014", accessionCode: "ACC-BA-014", isbn: "978-9719815100", title: "Cost Accounting: Principles and Applications", author: "Esteban B. Cabrera", category: "Business & Accountancy", editionTag: "COST ACCTG / JOB-PROCESS", description: "Product costing systems, overhead allocation, and variance analysis.", status: "AVAILABLE" },
-        { id: "BK-015", accessionCode: "ACC-BA-015", isbn: "978-1337902656", title: "Financial Management", author: "Eugene F. Brigham", category: "Business & Accountancy", editionTag: "FINANCE / VALUATION", description: "Capital budgeting, cost of capital, and corporate financial decisions.", status: "AVAILABLE" },
-        { id: "BK-016", accessionCode: "ACC-BA-016", isbn: "978-9719816015", title: "Auditing and Assurance Principles", author: "Win Ballada", category: "Business & Accountancy", editionTag: "AUDITING / ASSURANCE", description: "Audit risk, internal controls, evidence, and assurance standards.", status: "CHECKED OUT" },
-        { id: "BK-017", accessionCode: "ACC-BA-017", isbn: "978-9719816022", title: "Fundamentals of Accountancy, Business, and Management", author: "Win Ballada", category: "Business & Accountancy", editionTag: "FABM / FOUNDATIONS", description: "Basic accounting cycle and business management principles.", status: "AVAILABLE" },
-        { id: "BK-018", accessionCode: "ACC-BA-018", isbn: "978-0134207117", title: "Strategic Management", author: "Fred R. David", category: "Business & Accountancy", editionTag: "STRATEGY / COMPETITIVE", description: "Formulating, implementing, and evaluating organizational strategy.", status: "AVAILABLE" },
-        { id: "BK-019", accessionCode: "ACC-BA-019", isbn: "978-9719817012", title: "Income Taxation Laws and Principles", author: "Rex B. Banggawan", category: "Business & Accountancy", editionTag: "TAXATION / INCOME TAX", description: "Principles and rules governing individual and corporate income taxation.", status: "AVAILABLE" },
-        { id: "BK-020", accessionCode: "ACC-BA-020", isbn: "978-9719818019", title: "Business Law and Obligations & Contracts", author: "Hector S. De Leon", category: "Business & Accountancy", editionTag: "LAW / OBLIGATIONS", description: "Commercial law concepts, obligations, and binding contracts.", status: "AVAILABLE" },
         { id: "BK-021", accessionCode: "ACC-EM-021", isbn: "978-1260411355", title: "Engineering Economy", author: "Leland Blank & Anthony Tarquin", category: "Engineering & Math", editionTag: "ENG ECON / TIME VALUE", description: "Present worth, annual worth, rate of return, and depreciation.", status: "AVAILABLE" },
-        { id: "BK-022", accessionCode: "ACC-EM-022", isbn: "978-0024001600", title: "Elementary Differential Equations", author: "Earl D. Rainville", category: "Engineering & Math", editionTag: "DIFF EQ / LINEAR ODE", description: "First-order and linear higher-order differential equations.", status: "AVAILABLE" },
-        { id: "BK-023", accessionCode: "ACC-EM-023", isbn: "978-0078028229", title: "Fundamentals of Electric Circuits", author: "Charles K. Alexander", category: "Engineering & Math", editionTag: "CIRCUITS / AC-DC", description: "Nodal/mesh analysis, AC steady state, and transient circuit response.", status: "CHECKED OUT" },
-        { id: "BK-024", accessionCode: "ACC-EM-024", isbn: "978-0201722024", title: "Calculus with Analytic Geometry", author: "Louis Leithold", category: "Engineering & Math", editionTag: "CALCULUS / LIMITS & INTEGRALS", description: "Differential and integral calculus with analytic geometry.", status: "AVAILABLE" },
         { id: "BK-025", accessionCode: "ACC-EM-025", isbn: "978-0123944245", title: "Digital Design and Computer Architecture", author: "David Harris & Sarah Harris", category: "Engineering & Math", editionTag: "DIGITAL / LOGIC & CPU", description: "Combinational/sequential logic and processor microarchitecture.", status: "AVAILABLE" },
-        { id: "BK-026", accessionCode: "ACC-EM-026", isbn: "978-0199339136", title: "Microelectronic Circuits", author: "Adel S. Sedra & Kenneth C. Smith", category: "Engineering & Math", editionTag: "ELECTRONICS / DEVICES", description: "Diodes, BJTs, MOSFETs, and analog amplifier circuits.", status: "AVAILABLE" },
-        { id: "BK-027", accessionCode: "ACC-EM-027", isbn: "978-0980232776", title: "Linear Algebra and Its Applications", author: "Gilbert Strang", category: "Engineering & Math", editionTag: "LINEAR ALG / MATRICES", description: "Vector spaces, eigenvalues, orthogonality, and matrix factorizations.", status: "CHECKED OUT" },
-        { id: "BK-028", accessionCode: "ACC-EM-028", isbn: "978-0138147570", title: "Signals and Systems", author: "Alan V. Oppenheim", category: "Engineering & Math", editionTag: "SIGNALS / FOURIER & LAPLACE", description: "Continuous and discrete-time signals and LTI systems.", status: "AVAILABLE" },
-        { id: "BK-029", accessionCode: "ACC-EM-029", isbn: "978-1119442424", title: "Control Systems Engineering", author: "Norman S. Nise", category: "Engineering & Math", editionTag: "CONTROL / FEEDBACK", description: "Root locus, frequency response, and PID control design.", status: "AVAILABLE" },
-        { id: "BK-030", accessionCode: "ACC-EM-030", isbn: "978-0321629111", title: "Probability and Statistics for Engineers", author: "Ronald E. Walpole", category: "Engineering & Math", editionTag: "STATS / PROBABILITY", description: "Probability distributions, hypothesis testing, and regression.", status: "AVAILABLE" },
-        { id: "BK-031", accessionCode: "ACC-HL-031", isbn: "978-9715505104", title: "Kasaysayan ng Musikang Pilipino", author: "Antonio J. Molina", category: "Humanities & Literature", editionTag: "PH MUSIC / HISTORY", description: "Historical survey of Philippine music traditions and composers.", status: "AVAILABLE" },
-        { id: "BK-032", accessionCode: "ACC-HL-032", isbn: "978-9719801233", title: "The Life and Works of Jose Rizal", author: "Gregorio F. Zaide", category: "Humanities & Literature", editionTag: "RIZAL / BIOGRAPHY", description: "Biography, writings, and historical context of Jose Rizal.", status: "AVAILABLE" },
-        { id: "BK-033", accessionCode: "ACC-HL-033", isbn: "978-9719809987", title: "Readings in Philippine History", author: "John Lee P. Candelaria", category: "Humanities & Literature", editionTag: "PH HISTORY / PRIMARY SOURCES", description: "Primary source analysis across milestones of Philippine history.", status: "CHECKED OUT" },
-        { id: "BK-034", accessionCode: "ACC-HL-034", isbn: "978-9719810013", title: "Purposive Communication", author: "Marilu R. Madrunio", category: "Humanities & Literature", editionTag: "COMM / ACADEMIC & WORK", description: "Oral, written, and multimodal communication across contexts.", status: "AVAILABLE" },
-        { id: "BK-035", accessionCode: "ACC-HL-035", isbn: "978-9719811027", title: "Art Appreciation: Introduction to the Humanities", author: "Menandro V. Mariano", category: "Humanities & Literature", editionTag: "HUMANITIES / VISUAL ARTS", description: "Elements, principles, and cultural meaning of the arts.", status: "AVAILABLE" },
-        { id: "BK-036", accessionCode: "ACC-HL-036", isbn: "978-9719802223", title: "Ethics: Principles of Moral Life in Society", author: "Ramon B. Agapay", category: "Humanities & Literature", editionTag: "ETHICS / MORAL PHILOSOPHY", description: "Foundational ethical frameworks and moral decision-making.", status: "AVAILABLE" },
-        { id: "BK-037", accessionCode: "ACC-HL-037", isbn: "978-9719812031", title: "Understanding the Self", author: "Eden Joy P. Alata", category: "Humanities & Literature", editionTag: "SELF / IDENTITY & SOCIETY", description: "Psychological, sociological, and cultural perspectives of the self.", status: "CHECKED OUT" },
-        { id: "BK-038", accessionCode: "ACC-HL-038", isbn: "978-9719812048", title: "Contemporary World Politics & Society", author: "Prince Kennex R. Aldama", category: "Humanities & Literature", editionTag: "GLOBAL / CONTEMPORARY", description: "Globalization, governance, and contemporary social dynamics.", status: "AVAILABLE" },
-        { id: "BK-039", accessionCode: "ACC-HL-039", isbn: "978-9715426324", title: "Philippine Literature: A Regional Anthology", author: "Bien Lumbera", category: "Humanities & Literature", editionTag: "LIT / REGIONAL ANTHOLOGY", description: "Curated literary works from diverse Philippine regions.", status: "AVAILABLE" },
-        { id: "BK-040", accessionCode: "ACC-HL-040", isbn: "978-1285197363", title: "Critical Thinking and Logic", author: "Patrick J. Hurley", category: "Humanities & Literature", editionTag: "LOGIC / DEDUCTIVE-INDUCTIVE", description: "Argument evaluation, informal fallacies, and formal logic.", status: "AVAILABLE" },
-        { id: "BK-041", accessionCode: "ACC-SH-041", isbn: "978-0135159552", title: "University Physics with Modern Physics", author: "Hugh D. Young & Roger A. Freedman", category: "Science & Health", editionTag: "PHYSICS / MECHANICS & OPTICS", description: "Calculus-based mechanics, thermodynamics, electromagnetism, and modern physics.", status: "AVAILABLE" },
-        { id: "BK-042", accessionCode: "ACC-SH-042", isbn: "978-0134414232", title: "Chemistry: The Central Science", author: "Theodore L. Brown", category: "Science & Health", editionTag: "CHEMISTRY / GENERAL", description: "Atomic structure, chemical bonding, stoichiometry, and kinetics.", status: "AVAILABLE" },
-        { id: "BK-043", accessionCode: "ACC-SH-043", isbn: "978-0134093413", title: "Campbell Biology", author: "Lisa A. Urry et al.", category: "Science & Health", editionTag: "BIOLOGY / CELL & GENETICS", description: "Cellular biology, genetics, evolution, and ecology.", status: "CHECKED OUT" },
-        { id: "BK-044", accessionCode: "ACC-SH-044", isbn: "978-0134394954", title: "Anatomy and Physiology Essentials", author: "Elaine N. Marieb", category: "Science & Health", editionTag: "ANATOMY / HUMAN SYSTEMS", description: "Structure and function of human organ systems.", status: "AVAILABLE" },
-        { id: "BK-045", accessionCode: "ACC-SH-045", isbn: "978-1319059620", title: "Environmental Science for a Changing World", author: "Susan Karr", category: "Science & Health", editionTag: "ENV SCI / SUSTAINABILITY", description: "Ecosystems, resource management, and environmental sustainability.", status: "AVAILABLE" },
-        { id: "BK-046", accessionCode: "ACC-SH-046", isbn: "978-0134688640", title: "Microbiology: An Introduction", author: "Gerard J. Tortora", category: "Science & Health", editionTag: "MICROBIO / PATHOGENS", description: "Microbial metabolism, genetics, and host-pathogen interactions.", status: "AVAILABLE" },
-        { id: "BK-047", accessionCode: "ACC-SH-047", isbn: "978-0134042282", title: "Organic Chemistry", author: "Paula Yurkanis Bruice", category: "Science & Health", editionTag: "ORG CHEM / SYNTHESIS", description: "Functional groups, reaction mechanisms, and stereochemistry.", status: "CHECKED OUT" },
-        { id: "BK-048", accessionCode: "ACC-SH-048", isbn: "978-0323462129", title: "Health Informatics and Digital Care", author: "Nancy Staggers", category: "Science & Health", editionTag: "HEALTH IT / CLINICAL DATA", description: "Health information systems, clinical data, and digital care.", status: "AVAILABLE" },
-        { id: "BK-049", accessionCode: "ACC-SH-049", isbn: "978-0805376017", title: "Biochemistry Concepts and Connections", author: "Dean R. Appling", category: "Science & Health", editionTag: "BIOCHEM / METABOLISM", description: "Biomolecules, enzyme catalysis, and metabolic pathways.", status: "AVAILABLE" },
-        { id: "BK-050", accessionCode: "ACC-SH-050", isbn: "978-9719819016", title: "Occupational Safety and Health Standards", author: "DOLE Technical Guide", category: "Science & Health", editionTag: "OSH / WORKPLACE SAFETY", description: "Workplace hazard control, safety compliance, and health standards.", status: "AVAILABLE" },
-        { id: "BK-051", accessionCode: "ACC-RF-051", isbn: "978-0877798095", title: "Merriam-Webster Collegiate Dictionary", author: "Merriam-Webster Inc.", category: "Reference & Dictionaries", editionTag: "DICTIONARY / COLLEGIATE", description: "Authoritative English definitions, etymologies, and usage notes.", status: "AVAILABLE" },
-        { id: "BK-052", accessionCode: "ACC-RF-052", isbn: "978-0199571123", title: "Oxford Dictionary of English", author: "Angus Stevenson", category: "Reference & Dictionaries", editionTag: "DICTIONARY / OXFORD", description: "Comprehensive reference dictionary of contemporary English.", status: "AVAILABLE" },
-        { id: "BK-053", accessionCode: "ACC-RF-053", isbn: "978-1433832161", title: "APA Publication Manual (7th Edition)", author: "American Psychological Association", category: "Reference & Dictionaries", editionTag: "STYLE GUIDE / APA 7TH", description: "Citation rules, academic formatting, and scholarly writing guide.", status: "CHECKED OUT" },
-        { id: "BK-054", accessionCode: "ACC-RF-054", isbn: "978-1504475518", title: "IEEE Citation and Technical Writing Guide", author: "IEEE Editorial Board", category: "Reference & Dictionaries", editionTag: "STYLE GUIDE / IEEE", description: "Technical paper formatting and IEEE reference conventions.", status: "AVAILABLE" },
-        { id: "BK-055", accessionCode: "ACC-RF-055", isbn: "978-9719819504", title: "Diksyunaryong Wikang Filipino", author: "Komisyon sa Wikang Filipino", category: "Reference & Dictionaries", editionTag: "DICTIONARY / FILIPINO", description: "Standard Filipino dictionary and orthography reference.", status: "AVAILABLE" },
-        { id: "BK-056", accessionCode: "ACC-RF-056", isbn: "978-0226287058", title: "The Chicago Manual of Style", author: "University of Chicago Press", category: "Reference & Dictionaries", editionTag: "STYLE GUIDE / CHICAGO", description: "Editorial style, publishing standards, and citation manual.", status: "AVAILABLE" },
-        { id: "BK-057", accessionCode: "ACC-RF-057", isbn: "978-0470864128", title: "Encyclopedia of Computer Science", author: "Anthony Ralston", category: "Reference & Dictionaries", editionTag: "ENCYCLOPEDIA / COMPUTING", description: "Reference encyclopedia covering computing theory and systems.", status: "CHECKED OUT" },
-        { id: "BK-058", accessionCode: "ACC-RF-058", isbn: "978-1426219689", title: "World Atlas and Geographic Reference", author: "National Geographic Society", category: "Reference & Dictionaries", editionTag: "ATLAS / GEOGRAPHY", description: "Detailed world maps, geographic data, and regional profiles.", status: "AVAILABLE" },
-        { id: "BK-059", accessionCode: "ACC-RF-059", isbn: "978-1260010510", title: "Handbook of Mathematical Formulas", author: "Murray R. Spiegel", category: "Reference & Dictionaries", editionTag: "REFERENCE / MATH FORMULAS", description: "Quick reference formulas for algebra, calculus, and transforms.", status: "AVAILABLE" },
-        { id: "BK-060", accessionCode: "ACC-RF-060", isbn: "978-9719819993", title: "Academic Research & Thesis Formatting Manual", author: "CATC Library Reference Desk", category: "Reference & Dictionaries", editionTag: "THESIS / CATC MANUAL", description: "Institutional guide for capstone, research, and thesis manuscripts.", status: "AVAILABLE" }
+        { id: "BK-032", accessionCode: "ACC-HL-032", isbn: "978-9719801233", title: "The Life and Works of Jose Rizal", author: "Gregorio F. Zaide", category: "Humanities & Literature", editionTag: "RIZAL / BIOGRAPHY", description: "Biography, writings, and historical context of Jose Rizal.", status: "AVAILABLE" }
     ];
 
-    const DEFAULT_STUDENT_CARDS = [
-        { cardId: "C24-000111", fullName: "Jay Lauro Basquiñas", username: "jaylauro", password: "C24-000111", course: "BS Information Technology", yearLevel: "3rd Year", contact: "+63 917 555 0148", email: "jaylauro@catc.edu.ph", status: "ACTIVE", issuedDate: "2026-08-15" },
-        { cardId: "C24-000222", fullName: "Sean Rashid Baliza", username: "seanbaliza", password: "C24-000222", course: "BS Information Technology", yearLevel: "3rd Year", contact: "+63 917 555 0149", email: "seanbaliza@catc.edu.ph", status: "ACTIVE", issuedDate: "2026-08-15" },
-        { cardId: "C24-000333", fullName: "Jade Bernal", username: "jadebernal", password: "C24-000333", course: "BS Information Technology", yearLevel: "3rd Year", contact: "+63 917 555 0150", email: "jadebernal@catc.edu.ph", status: "ACTIVE", issuedDate: "2026-08-15" }
+    const DEFAULT_CARDS = [
+        { cardId: "C24-000111", fullName: "Jay Lauro Basquiñas", username: "jbasquinas", course: "BS Information Technology", yearLevel: "3rd Year", contact: "0917-555-0111", email: "j.basquinas@catc.edu.ph", validThru: "AY 2026-2027", status: "ACTIVE" },
+        { cardId: "C24-000112", fullName: "Sean Rashid Baliza", username: "sbaliza", course: "BS Computer Science", yearLevel: "3rd Year", contact: "0917-555-0112", email: "s.baliza@catc.edu.ph", validThru: "AY 2026-2027", status: "ACTIVE" },
+        { cardId: "C24-000113", fullName: "Brayn N. Orbigo", username: "borbigo", course: "BS Computer Engineering", yearLevel: "3rd Year", contact: "0917-555-0113", email: "b.orbigo@catc.edu.ph", validThru: "AY 2026-2027", status: "ACTIVE" }
     ];
 
-    const DEFAULT_BORROW_LOGS = [
-        { logId: "BRW-101", studentName: "Jay Lauro Basquiñas", studentNo: "C24-000111", bookId: "BK-003", bookTitle: "Introduction to Algorithms", accessionCode: "ACC-CS-003", borrowDate: "2026-11-16", returnDate: "2026-11-26", status: "CHECKED OUT" },
-        { logId: "BRW-102", studentName: "Sean Rashid Baliza", studentNo: "C24-000222", bookId: "BK-006", bookTitle: "Computer Networking: A Top-Down Approach", accessionCode: "ACC-CS-006", borrowDate: "2026-11-17", returnDate: "2026-11-27", status: "CHECKED OUT" },
-        { logId: "BRW-103", studentName: "Jade Bernal", studentNo: "C24-000333", bookId: "BK-001", bookTitle: "Clean Code: A Handbook of Agile Software Craftsmanship", accessionCode: "ACC-CS-001", borrowDate: "2026-11-05", returnDate: "2026-11-14", status: "RETURNED" }
-    ];
+    let selectedCardForPreview = null;
 
-    function loadStorage(key, fallback) {
+    function readList(key, fallback = []) {
         try {
             const raw = localStorage.getItem(key);
-            if (!raw) {
-                localStorage.setItem(key, JSON.stringify(fallback));
-                return JSON.parse(JSON.stringify(fallback));
-            }
+            if (!raw) return fallback;
             const parsed = JSON.parse(raw);
-            return Array.isArray(parsed) ? parsed : JSON.parse(JSON.stringify(fallback));
+            return Array.isArray(parsed) ? parsed : fallback;
         } catch (e) {
-            return JSON.parse(JSON.stringify(fallback));
+            return fallback;
         }
     }
 
-    function saveSharedBooks(updatedBooks) {
-        localStorage.setItem(SHARED_CATALOG_KEY, JSON.stringify(updatedBooks));
-        window.dispatchEvent(new Event("catcCatalogUpdated"));
+    function writeList(key, list) {
+        localStorage.setItem(key, JSON.stringify(list));
     }
 
-    let books = loadStorage(SHARED_CATALOG_KEY, DEFAULT_60_BOOKS);
-    let borrowLogs = loadStorage(BORROW_LOG_KEY, DEFAULT_BORROW_LOGS);
-    let studentCards = loadStorage(STUDENT_CARDS_KEY, DEFAULT_STUDENT_CARDS);
-    let toastTimer = null;
-
-    function clearLocalSession() {
-        localStorage.removeItem(ACTIVE_SESSION_KEY);
-    }
-
-    function showToast(msg) {
-        const el = document.getElementById("syncToast");
-        const txt = document.getElementById("syncToastText");
-        if (!el || !txt) return;
-        txt.textContent = msg;
-        el.classList.add("show");
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove("show"), 3400);
-    }
-
-    function showAlert(msg, type = "success") {
-        const box = document.getElementById("alertBox");
-        const text = document.getElementById("alertMessage");
-        box.className = `alert alert-${type} alert-dismissible fade show rounded-4 shadow-sm mb-4`;
-        text.textContent = msg;
-        box.classList.remove("d-none");
-    }
-
-    function hideAlert() {
-        document.getElementById("alertBox").classList.add("d-none");
+    function ensureSeedData() {
+        if (!localStorage.getItem(SHARED_CATALOG_KEY)) {
+            writeList(SHARED_CATALOG_KEY, DEFAULT_BOOKS);
+        }
+        if (!localStorage.getItem(BORROW_LOG_KEY)) {
+            writeList(BORROW_LOG_KEY, []);
+        }
+        if (!localStorage.getItem(STUDENT_CARDS_KEY)) {
+            writeList(STUDENT_CARDS_KEY, DEFAULT_CARDS);
+        }
     }
 
     function escapeHtml(val) {
@@ -849,46 +1070,72 @@
             .replace(/"/g, "&quot;");
     }
 
-    function isBookAvailable(status) {
+    function isAvailable(status) {
         return (status || "").toUpperCase().trim() === "AVAILABLE";
     }
 
-    function updateKPIs() {
-        const total = books.length;
-        const available = books.filter(b => isBookAvailable(b.status)).length;
-        const checkedOut = total - available;
-
-        document.getElementById("kpiTotalBooks").textContent = total;
-        document.getElementById("kpiAvailable").textContent = available;
-        document.getElementById("kpiCheckedOut").textContent = checkedOut;
-        document.getElementById("kpiCardsIssued").textContent = studentCards.length;
+    function showAlert(msg, type = "success") {
+        const box = document.getElementById("alertBox");
+        box.className = `alert alert-${type} alert-dismissible fade show rounded-4 shadow-sm mb-4`;
+        document.getElementById("alertMessage").textContent = msg;
+        box.classList.remove("d-none");
     }
 
-    /* ---------------- BORROWING & RETURNS ---------------- */
-    function populateBorrowerPicker() {
+    function hideAlert() {
+        document.getElementById("alertBox").classList.add("d-none");
+    }
+
+    function showToast(msg) {
+        const toast = document.getElementById("syncToast");
+        document.getElementById("syncToastText").textContent = msg;
+        toast.classList.add("show");
+        clearTimeout(window.__syncToastTimer);
+        window.__syncToastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
+    }
+
+    function clearLocalSession() {
+        localStorage.removeItem(ACTIVE_SESSION_KEY);
+    }
+
+    function refreshKpis() {
+        const books = readList(SHARED_CATALOG_KEY, DEFAULT_BOOKS);
+        const cards = readList(STUDENT_CARDS_KEY, DEFAULT_CARDS);
+        const avail = books.filter(b => isAvailable(b.status)).length;
+        document.getElementById("kpiTotalBooks").textContent = books.length;
+        document.getElementById("kpiAvailable").textContent = avail;
+        document.getElementById("kpiCheckedOut").textContent = books.length - avail;
+        document.getElementById("kpiCardsIssued").textContent = cards.length;
+    }
+
+    function populateBorrowDropdowns() {
+        const books = readList(SHARED_CATALOG_KEY, DEFAULT_BOOKS);
+        const availBooks = books.filter(b => isAvailable(b.status));
+        const bookSel = document.getElementById("borrowBookSelect");
+        if (!availBooks.length) {
+            bookSel.innerHTML = `<option value="">-- No available books on shelf --</option>`;
+        } else {
+            bookSel.innerHTML = availBooks.map(b =>
+                `<option value="${escapeHtml(b.id)}">${escapeHtml(b.accessionCode)} — ${escapeHtml(b.title)}</option>`
+            ).join("");
+        }
+
+        const cards = readList(STUDENT_CARDS_KEY, DEFAULT_CARDS);
         const picker = document.getElementById("quickStudentPicker");
         picker.innerHTML = `<option value="">-- Enter manually or select registered student --</option>` +
-            studentCards.map(s => `<option value="${escapeHtml(s.cardId)}">${escapeHtml(s.fullName)} (${escapeHtml(s.cardId)})</option>`).join("");
+            cards.map(c =>
+                `<option value="${escapeHtml(c.cardId)}">${escapeHtml(c.cardId)} — ${escapeHtml(c.fullName)}</option>`
+            ).join("");
     }
 
     function autofillBorrowerFromDirectory() {
         const cardId = document.getElementById("quickStudentPicker").value;
-        const student = studentCards.find(s => s.cardId === cardId);
-        if (!student) return;
-        document.getElementById("borrowStudentName").value = student.fullName;
-        document.getElementById("borrowStudentNo").value = student.cardId;
-    }
-
-    function populateAvailableBookSelect() {
-        const select = document.getElementById("borrowBookSelect");
-        const availableBooks = books.filter(b => isBookAvailable(b.status));
-        if (!availableBooks.length) {
-            select.innerHTML = `<option value="">No available books on shelf</option>`;
-            return;
+        if (!cardId) return;
+        const cards = readList(STUDENT_CARDS_KEY, DEFAULT_CARDS);
+        const found = cards.find(c => c.cardId === cardId);
+        if (found) {
+            document.getElementById("borrowStudentName").value = found.fullName;
+            document.getElementById("borrowStudentNo").value = found.cardId;
         }
-        select.innerHTML = availableBooks.map(b =>
-            `<option value="${escapeHtml(b.id)}">[${escapeHtml(b.accessionCode)}] ${escapeHtml(b.title)}</option>`
-        ).join("");
     }
 
     function recordPhysicalBorrow(e) {
@@ -899,77 +1146,82 @@
         const borrowDate = document.getElementById("borrowDate").value;
         const returnDate = document.getElementById("returnDueDate").value;
 
-        const bookIdx = books.findIndex(b => b.id === bookId);
-        if (bookIdx === -1) {
-            showAlert("Please select an available book.", "danger");
+        if (!studentName || !studentNo || !bookId) {
+            showAlert("Please complete all required physical borrowing fields.", "danger");
             return;
         }
 
-        books[bookIdx].status = "CHECKED OUT";
-        books[bookIdx].borrowedBy = `${studentName} (${studentNo})`;
-        books[bookIdx].returnDate = returnDate;
-        saveSharedBooks(books);
+        const books = readList(SHARED_CATALOG_KEY, DEFAULT_BOOKS);
+        const idx = books.findIndex(b => b.id === bookId);
+        if (idx === -1 || !isAvailable(books[idx].status)) {
+            showAlert("Selected book is no longer available on the shelf.", "warning");
+            populateBorrowDropdowns();
+            return;
+        }
 
-        const newLog = {
-            logId: "BRW-" + String(borrowLogs.length + 101),
+        books[idx].status = "CHECKED OUT";
+        writeList(SHARED_CATALOG_KEY, books);
+
+        const logs = readList(BORROW_LOG_KEY, []);
+        logs.unshift({
+            id: "LN-" + Date.now(),
+            bookId: books[idx].id,
+            accessionCode: books[idx].accessionCode,
+            bookTitle: books[idx].title,
             studentName,
             studentNo,
-            bookId: books[bookIdx].id,
-            bookTitle: books[bookIdx].title,
-            accessionCode: books[bookIdx].accessionCode,
             borrowDate,
             returnDate,
             status: "CHECKED OUT"
-        };
-
-        borrowLogs.unshift(newLog);
-        localStorage.setItem(BORROW_LOG_KEY, JSON.stringify(borrowLogs));
+        });
+        writeList(BORROW_LOG_KEY, logs);
 
         document.getElementById("physicalBorrowForm").reset();
-        setDefaultBorrowDates();
+        setDefaultDates();
         refreshAllViews();
-        showAlert(`Confirmed physical borrow of "${books[bookIdx].title}" to ${studentName}. Book is now UNAVAILABLE on Student Dashboard.`);
-        showToast(`"${books[bookIdx].title}" is now UNAVAILABLE on Student Dashboard`);
+        showAlert(`Recorded borrow for ${studentName} (${studentNo}): "${books[idx].title}" is now UNAVAILABLE on Student Dashboard.`);
+        showToast("Book marked UNAVAILABLE & synced to Student Dashboard.");
     }
 
     function markBookReturned(logId) {
-        const logIdx = borrowLogs.findIndex(l => l.logId === logId);
+        const logs = readList(BORROW_LOG_KEY, []);
+        const logIdx = logs.findIndex(l => l.id === logId);
         if (logIdx === -1) return;
 
-        borrowLogs[logIdx].status = "RETURNED";
-        localStorage.setItem(BORROW_LOG_KEY, JSON.stringify(borrowLogs));
+        logs[logIdx].status = "RETURNED";
+        writeList(BORROW_LOG_KEY, logs);
 
-        const bookIdx = books.findIndex(b => b.id === borrowLogs[logIdx].bookId);
+        const books = readList(SHARED_CATALOG_KEY, DEFAULT_BOOKS);
+        const bookIdx = books.findIndex(b => b.id === logs[logIdx].bookId || b.accessionCode === logs[logIdx].accessionCode);
         if (bookIdx !== -1) {
             books[bookIdx].status = "AVAILABLE";
-            delete books[bookIdx].borrowedBy;
-            delete books[bookIdx].returnDate;
-            saveSharedBooks(books);
+            writeList(SHARED_CATALOG_KEY, books);
         }
 
         refreshAllViews();
-        showAlert(`Marked "${borrowLogs[logIdx].bookTitle}" as RETURNED and AVAILABLE on shelf.`);
-        showToast(`"${borrowLogs[logIdx].bookTitle}" is now AVAILABLE on Student Dashboard`);
+        showAlert(`Marked "${logs[logIdx].bookTitle}" as RETURNED — book is now AVAILABLE again on Student Dashboard.`);
+        showToast("Book returned & marked AVAILABLE on Student Dashboard.");
     }
 
     function renderBorrowLog() {
-        const tbody = document.getElementById("borrowLogTableBody");
+        const logs = readList(BORROW_LOG_KEY, []);
         const q = (document.getElementById("logSearchInput").value || "").trim().toLowerCase();
         const statusFilter = document.getElementById("logStatusFilter").value;
 
-        const filtered = borrowLogs.filter(l => {
-            const matchesStatus = !statusFilter || l.status === statusFilter;
+        const filtered = logs.filter(l => {
+            const matchStatus = !statusFilter || l.status === statusFilter;
             const hay = `${l.studentName} ${l.studentNo} ${l.bookTitle} ${l.accessionCode}`.toLowerCase();
-            return matchesStatus && (!q || hay.includes(q));
+            return matchStatus && (!q || hay.includes(q));
         });
 
+        const tbody = document.getElementById("borrowLogTableBody");
         if (!filtered.length) {
-            tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-4">No borrowing records found.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-4">No physical borrowing records yet.</td></tr>`;
             return;
         }
 
         tbody.innerHTML = filtered.map(l => {
-            const isCheckedOut = l.status === "CHECKED OUT";
+            const out = l.status === "CHECKED OUT";
             return `
                 <tr>
                     <td>
@@ -977,30 +1229,31 @@
                         <small class="text-muted">${escapeHtml(l.studentNo)}</small>
                     </td>
                     <td>
-                        <div class="fw-semibold">${escapeHtml(l.bookTitle)}</div>
-                        <small class="text-muted">${escapeHtml(l.accessionCode)}</small>
+                        <span class="badge bg-light text-dark border me-1">${escapeHtml(l.accessionCode)}</span>
+                        <span class="fw-semibold">${escapeHtml(l.bookTitle)}</span>
                     </td>
                     <td>${escapeHtml(l.borrowDate)}</td>
                     <td>${escapeHtml(l.returnDate)}</td>
                     <td>
-                        <span class="badge ${isCheckedOut ? "bg-warning text-dark" : "bg-success"} rounded-pill px-3">
+                        <span class="badge ${out ? "bg-danger" : "bg-success"} rounded-pill px-3">
                             ${escapeHtml(l.status)}
                         </span>
                     </td>
                     <td class="text-end">
-                        ${isCheckedOut
-                ? `<button type="button" class="btn btn-sm btn-success rounded-pill px-3" onclick="markBookReturned('${escapeHtml(l.logId)}')">Mark Returned</button>`
-                : `<span class="text-muted small"><i class="bi bi-check2-all"></i> Returned</span>`
+                        ${out
+                ? `<button type="button" class="btn btn-sm btn-success rounded-pill px-3" onclick="markBookReturned('${escapeHtml(l.id)}')">
+                                   <i class="bi bi-arrow-return-left me-1"></i> Mark Returned
+                               </button>`
+                : `<span class="small text-muted">Completed</span>`
             }
                     </td>
                 </tr>`;
         }).join("");
     }
 
-    /* ---------------- POST & UPDATE CATALOG ---------------- */
-    async function saveCatalogBook(e) {
+    function saveCatalogBook(e) {
         e.preventDefault();
-        const editId = document.getElementById("editBookId").value;
+        const editId = document.getElementById("editBookId").value.trim();
         const accessionCode = document.getElementById("bookAccession").value.trim();
         const isbn = document.getElementById("bookIsbn").value.trim();
         const title = document.getElementById("bookTitle").value.trim();
@@ -1010,21 +1263,23 @@
         const editionTag = document.getElementById("bookEditionTag").value.trim();
         const description = document.getElementById("bookDescription").value.trim();
 
+        const books = readList(SHARED_CATALOG_KEY, DEFAULT_BOOKS);
+
         if (editId) {
             const idx = books.findIndex(b => b.id === editId);
             if (idx !== -1) {
                 books[idx] = { ...books[idx], accessionCode, isbn, title, author, category, status, editionTag, description };
-                saveSharedBooks(books);
-                refreshAllViews();
+                writeList(SHARED_CATALOG_KEY, books);
                 resetCatalogForm();
-                showAlert(`Updated "${title}" in catalog.`);
-                showToast(`Updated "${title}" — synced to Student Dashboard`);
+                refreshAllViews();
+                showAlert(`Updated catalog book "${title}" (${status}).`);
+                showToast("Catalog changes synced to Student Dashboard.");
+                return;
             }
-            return;
         }
 
-        const newBook = {
-            id: "BK-" + String(Date.now()).slice(-6),
+        books.unshift({
+            id: "BK-" + Date.now(),
             accessionCode,
             isbn,
             title,
@@ -1033,41 +1288,32 @@
             status,
             editionTag,
             description
-        };
-
-        books.unshift(newBook);
-        saveSharedBooks(books);
-
-        try {
-            await fetch("/api/books", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(newBook)
-            });
-        } catch (err) {}
-
-        refreshAllViews();
+        });
+        writeList(SHARED_CATALOG_KEY, books);
         resetCatalogForm();
-        showAlert(`Posted new book "${title}" — live on Student Dashboard!`);
-        showToast(`Posted "${title}" — now visible on Student Dashboard`);
+        refreshAllViews();
+        showAlert(`Posted new book "${title}" to the CATC catalog.`);
+        showToast("New book posted & visible on Student Dashboard.");
     }
 
     function editCatalogBook(bookId) {
-        const b = books.find(item => item.id === bookId);
-        if (!b) return;
+        const books = readList(SHARED_CATALOG_KEY, DEFAULT_BOOKS);
+        const book = books.find(b => b.id === bookId);
+        if (!book) return;
 
-        document.getElementById("editBookId").value = b.id;
-        document.getElementById("bookAccession").value = b.accessionCode || "";
-        document.getElementById("bookIsbn").value = b.isbn || "";
-        document.getElementById("bookTitle").value = b.title || "";
-        document.getElementById("bookAuthor").value = b.author || "";
-        document.getElementById("bookCategory").value = b.category || "Computer Science & IT";
-        document.getElementById("bookStatus").value = isBookAvailable(b.status) ? "AVAILABLE" : "CHECKED OUT";
-        document.getElementById("bookEditionTag").value = b.editionTag || "";
-        document.getElementById("bookDescription").value = b.description || "";
+        document.getElementById("editBookId").value = book.id;
+        document.getElementById("bookAccession").value = book.accessionCode;
+        document.getElementById("bookIsbn").value = book.isbn;
+        document.getElementById("bookTitle").value = book.title;
+        document.getElementById("bookAuthor").value = book.author;
+        document.getElementById("bookCategory").value = book.category;
+        document.getElementById("bookStatus").value = isAvailable(book.status) ? "AVAILABLE" : "CHECKED OUT";
+        document.getElementById("bookEditionTag").value = book.editionTag || "";
+        document.getElementById("bookDescription").value = book.description || "";
 
-        document.getElementById("catalogFormTitle").textContent = "Update Existing Catalog Book";
-        document.getElementById("saveBookBtn").innerHTML = `<i class="bi bi-save me-1"></i> Save Book Changes`;
+        document.getElementById("catalogFormTitle").textContent = "Edit Catalog Book";
+        document.getElementById("catalogFormSubtitle").textContent = `Editing ${book.accessionCode} — changes update Student Dashboard immediately.`;
+        document.getElementById("saveBookBtn").innerHTML = `<i class="bi bi-check-circle me-1"></i> Save Book Changes`;
         document.getElementById("cancelEditBookBtn").classList.remove("d-none");
     }
 
@@ -1075,51 +1321,74 @@
         document.getElementById("catalogBookForm").reset();
         document.getElementById("editBookId").value = "";
         document.getElementById("catalogFormTitle").textContent = "Post New Book to Catalog";
+        document.getElementById("catalogFormSubtitle").textContent = "Post a new book into the CATC catalog—it will immediately appear on the Student Dashboard.";
         document.getElementById("saveBookBtn").innerHTML = `<i class="bi bi-plus-circle me-1"></i> Post Book to Catalog`;
         document.getElementById("cancelEditBookBtn").classList.add("d-none");
     }
 
-    function deleteCatalogBook(bookId) {
-        const target = books.find(b => b.id === bookId);
-        if (!target) return;
-        books = books.filter(b => b.id !== bookId);
-        saveSharedBooks(books);
+    function toggleCatalogAvailability(bookId) {
+        const books = readList(SHARED_CATALOG_KEY, DEFAULT_BOOKS);
+        const idx = books.findIndex(b => b.id === bookId);
+        if (idx === -1) return;
+
+        books[idx].status = isAvailable(books[idx].status) ? "CHECKED OUT" : "AVAILABLE";
+        writeList(SHARED_CATALOG_KEY, books);
         refreshAllViews();
-        showAlert(`Removed "${target.title}" from catalog.`, "warning");
-        showToast(`Removed "${target.title}" from Student Dashboard`);
+        showToast(`Status of "${books[idx].title}" set to ${books[idx].status}.`);
+    }
+
+    function deleteCatalogBook(bookId) {
+        const books = readList(SHARED_CATALOG_KEY, DEFAULT_BOOKS);
+        const target = books.find(b => b.id === bookId);
+        const next = books.filter(b => b.id !== bookId);
+        writeList(SHARED_CATALOG_KEY, next);
+        refreshAllViews();
+        if (target) showAlert(`Removed "${target.title}" from catalog.`, "warning");
     }
 
     function renderCatalogTable() {
-        const tbody = document.getElementById("catalogTableBody");
+        const books = readList(SHARED_CATALOG_KEY, DEFAULT_BOOKS);
         const q = (document.getElementById("catalogSearchInput").value || "").trim().toLowerCase();
         const dept = document.getElementById("catalogDeptFilter").value;
-        const statusFilter = document.getElementById("catalogStatusFilter").value;
+        const st = document.getElementById("catalogStatusFilter").value;
 
         const filtered = books.filter(b => {
-            const matchesDept = !dept || b.category === dept;
-            const normStatus = isBookAvailable(b.status) ? "AVAILABLE" : "CHECKED OUT";
-            const matchesStatus = !statusFilter || normStatus === statusFilter;
-            const hay = `${b.accessionCode} ${b.title} ${b.author} ${b.category} ${b.isbn}`.toLowerCase();
-            return matchesDept && matchesStatus && (!q || hay.includes(q));
+            const avail = isAvailable(b.status);
+            const norm = avail ? "AVAILABLE" : "CHECKED OUT";
+            const matchDept = !dept || b.category === dept;
+            const matchSt = !st || norm === st;
+            const hay = `${b.title} ${b.author} ${b.accessionCode} ${b.isbn} ${b.category}`.toLowerCase();
+            return matchDept && matchSt && (!q || hay.includes(q));
         });
 
+        const tbody = document.getElementById("catalogTableBody");
+        if (!filtered.length) {
+            tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-4">No catalog books match your filter.</td></tr>`;
+            return;
+        }
+
         tbody.innerHTML = filtered.map(b => {
-            const avail = isBookAvailable(b.status);
+            const avail = isAvailable(b.status);
             return `
                 <tr>
                     <td><span class="badge bg-light text-dark border">${escapeHtml(b.accessionCode)}</span></td>
                     <td>
                         <div class="fw-bold text-dark">${escapeHtml(b.title)}</div>
-                        <small class="text-muted">${escapeHtml(b.author)} &bull; ISBN: ${escapeHtml(b.isbn || "N/A")}</small>
+                        <small class="text-muted">${escapeHtml(b.author)} &bull; ISBN: ${escapeHtml(b.isbn)}</small>
                     </td>
-                    <td><span class="small fw-semibold text-primary">${escapeHtml(b.category)}</span></td>
+                    <td><small class="fw-semibold">${escapeHtml(b.category)}</small></td>
                     <td>
                         <span class="badge ${avail ? "bg-success" : "bg-danger"} rounded-pill px-3">
                             ${avail ? "AVAILABLE" : "UNAVAILABLE"}
                         </span>
                     </td>
                     <td class="text-end text-nowrap">
-                        <button type="button" class="btn btn-sm btn-outline-primary rounded-pill me-1" onclick="editCatalogBook('${escapeHtml(b.id)}')">Edit</button>
+                        <button type="button" class="btn btn-sm btn-outline-primary rounded-pill me-1" onclick="toggleCatalogAvailability('${escapeHtml(b.id)}')" title="Toggle Availability">
+                            <i class="bi bi-arrow-left-right"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill me-1" onclick="editCatalogBook('${escapeHtml(b.id)}')" title="Edit">
+                            <i class="bi bi-pencil"></i>
+                        </button>
                         <button type="button" class="btn btn-sm btn-outline-danger rounded-pill" onclick="deleteCatalogBook('${escapeHtml(b.id)}')" title="Delete">
                             <i class="bi bi-trash"></i>
                         </button>
@@ -1128,8 +1397,7 @@
         }).join("");
     }
 
-    /* ---------------- STUDENT ACCOUNTS & LIBRARY CARD REGISTRY ---------------- */
-    async function createStudentAccountAndCard(e) {
+    function createStudentAccountAndCard(e) {
         e.preventDefault();
         const fullName = document.getElementById("newAccFullName").value.trim();
         const username = document.getElementById("newAccUsername").value.trim();
@@ -1138,161 +1406,227 @@
         const yearLevel = document.getElementById("newAccYear").value;
         const contact = document.getElementById("newAccContact").value.trim();
         const email = document.getElementById("newAccEmail").value.trim();
-        const issuedDate = new Date().toISOString().slice(0, 10);
-        const defaultPassword = cardId;
 
+        const cards = readList(STUDENT_CARDS_KEY, DEFAULT_CARDS);
         const newCard = {
             cardId,
             fullName,
             username,
-            password: defaultPassword,
             course,
             yearLevel,
             contact,
             email,
-            status: "ACTIVE",
-            issuedDate
+            validThru: "AY 2026-2027",
+            status: "ACTIVE"
         };
 
-        studentCards.unshift(newCard);
-        localStorage.setItem(STUDENT_CARDS_KEY, JSON.stringify(studentCards));
+        const existingIdx = cards.findIndex(c => c.cardId.toLowerCase() === cardId.toLowerCase() || c.username.toLowerCase() === username.toLowerCase());
+        if (existingIdx !== -1) {
+            cards[existingIdx] = newCard;
+        } else {
+            cards.unshift(newCard);
+        }
+        writeList(STUDENT_CARDS_KEY, cards);
 
-        const existingAccounts = loadStorage(REGISTERED_ACCOUNTS_KEY, []);
-        const filteredAccounts = existingAccounts.filter(acc => acc.username.toLowerCase() !== username.toLowerCase());
-        filteredAccounts.unshift({
-            username,
-            password: defaultPassword,
-            role: "STUDENT",
-            fullName,
-            cardId,
-            course,
-            yearLevel,
-            email
-        });
-        localStorage.setItem(REGISTERED_ACCOUNTS_KEY, JSON.stringify(filteredAccounts));
-
-        try {
-            await fetch("/api/users/register-student", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    fullName,
-                    username,
-                    password: defaultPassword
-                })
-            });
-        } catch (err) {}
+        const accounts = readList(REGISTERED_ACCOUNTS_KEY, []);
+        const accIdx = accounts.findIndex(a => a.username.toLowerCase() === username.toLowerCase());
+        const accRecord = { username, password: cardId, cardId, fullName, course, yearLevel, contact, email, role: "STUDENT" };
+        if (accIdx !== -1) accounts[accIdx] = accRecord;
+        else accounts.push(accRecord);
+        writeList(REGISTERED_ACCOUNTS_KEY, accounts);
 
         document.getElementById("createStudentAccountForm").reset();
-        const nextNum = 444 + studentCards.length;
-        document.getElementById("newAccCardId").value = `C24-000${nextNum}`;
+        document.getElementById("newAccCardId").value = "C24-" + String(Math.floor(100000 + Math.random() * 899999));
 
-        previewLibraryCard(cardId);
-        populateBorrowerPicker();
-        renderStudentDirectory();
-        updateKPIs();
-        showAlert(`Account created! Username: "${username}" | Password: "${defaultPassword}". Pwede na itong i-login agad sa Login Dashboard.`);
-        showToast(`Account "${username}" registered in database & ready for login!`);
+        previewCard(newCard);
+        refreshAllViews();
+        showAlert(`Created student account "${username}" and issued Library Card ${cardId} for ${fullName}.`);
+        showToast("Student account & Library Card saved.");
     }
 
-    function previewLibraryCard(cardId) {
-        const s = studentCards.find(item => item.cardId === cardId);
-        if (!s) return;
+    function previewCard(card) {
+        if (!card) return;
+        selectedCardForPreview = card;
+        document.getElementById("cardPreviewName").textContent = card.fullName;
+        document.getElementById("cardPreviewId").textContent = card.cardId;
+        document.getElementById("cardPreviewUsername").textContent = card.username;
+        document.getElementById("cardPreviewCourse").textContent = card.course;
+        document.getElementById("cardPreviewYear").textContent = card.yearLevel;
+        document.getElementById("cardPreviewBarcode").textContent = "CATC-" + card.cardId.replace(/^C/i, "");
+        document.getElementById("cardPreviewValidThru").textContent = card.validThru || "AY 2026-2027";
+        const badge = document.getElementById("cardPreviewStatus");
+        const active = (card.status || "ACTIVE") === "ACTIVE";
+        badge.textContent = active ? "ACTIVE" : "SUSPENDED";
+        badge.className = `badge ${active ? "bg-success" : "bg-danger"} px-3 py-1 rounded-pill`;
+    }
 
-        document.getElementById("cardHolderName").textContent = s.fullName;
-        document.getElementById("cardHolderCourseYear").textContent = `${s.course} • ${s.yearLevel}`;
-        document.getElementById("cardHolderNo").textContent = s.cardId;
-        document.getElementById("cardHolderUser").textContent = s.username;
-        document.getElementById("cardHolderContactEmail").textContent = `${s.contact} • ${s.email}`;
-        document.getElementById("cardHolderBarcode").textContent = s.cardId;
-        document.getElementById("cardIssuedDate").textContent = s.issuedDate;
-
-        const badge = document.getElementById("cardStatusBadge");
-        badge.textContent = s.status;
-        badge.className = `badge ${s.status === "ACTIVE" ? "bg-success" : "bg-secondary"} rounded-pill px-3`;
+    function previewCardById(cardId) {
+        const cards = readList(STUDENT_CARDS_KEY, DEFAULT_CARDS);
+        const card = cards.find(c => c.cardId === cardId);
+        if (card) previewCard(card);
     }
 
     function toggleCardStatus(cardId) {
-        const idx = studentCards.findIndex(s => s.cardId === cardId);
+        const cards = readList(STUDENT_CARDS_KEY, DEFAULT_CARDS);
+        const idx = cards.findIndex(c => c.cardId === cardId);
         if (idx === -1) return;
-        studentCards[idx].status = studentCards[idx].status === "ACTIVE" ? "SUSPENDED" : "ACTIVE";
-        localStorage.setItem(STUDENT_CARDS_KEY, JSON.stringify(studentCards));
-        renderStudentDirectory();
-        previewLibraryCard(cardId);
+        cards[idx].status = (cards[idx].status || "ACTIVE") === "ACTIVE" ? "SUSPENDED" : "ACTIVE";
+        writeList(STUDENT_CARDS_KEY, cards);
+        if (selectedCardForPreview && selectedCardForPreview.cardId === cardId) {
+            previewCard(cards[idx]);
+        }
+        refreshAllViews();
     }
 
-    function renderStudentDirectory() {
-        const tbody = document.getElementById("studentDirectoryTableBody");
-        tbody.innerHTML = studentCards.map(s => `
-            <tr>
-                <td class="fw-bold text-primary">${escapeHtml(s.cardId)}</td>
-                <td>
-                    <div class="fw-bold text-dark">${escapeHtml(s.fullName)}</div>
-                    <small class="text-muted">User: <strong>${escapeHtml(s.username)}</strong> | Pass: <strong>${escapeHtml(s.password || s.cardId)}</strong></small>
-                </td>
-                <td>
-                    <div>${escapeHtml(s.course)}</div>
-                    <small class="text-muted">${escapeHtml(s.yearLevel)}</small>
-                </td>
-                <td>
-                    <div class="small">${escapeHtml(s.contact)}</div>
-                    <small class="text-muted">${escapeHtml(s.email)}</small>
-                </td>
-                <td>
-                    <span class="badge ${s.status === "ACTIVE" ? "bg-success" : "bg-secondary"} rounded-pill px-3">
-                        ${escapeHtml(s.status)}
-                    </span>
-                </td>
-                <td class="text-end text-nowrap">
-                    <button type="button" class="btn btn-sm btn-outline-primary rounded-pill me-1" onclick="previewLibraryCard('${escapeHtml(s.cardId)}')">Preview Card</button>
-                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" onclick="toggleCardStatus('${escapeHtml(s.cardId)}')">
-                        ${s.status === "ACTIVE" ? "Suspend" : "Activate"}
-                    </button>
-                </td>
-            </tr>`).join("");
+    function deleteCardRecord(cardId) {
+        const cards = readList(STUDENT_CARDS_KEY, DEFAULT_CARDS);
+        const next = cards.filter(c => c.cardId !== cardId);
+        writeList(STUDENT_CARDS_KEY, next);
+        refreshAllViews();
+        showAlert(`Removed Library Card ${cardId} from registry.`, "warning");
     }
 
-    function setDefaultBorrowDates() {
+    function printCurrentCard() {
+        window.print();
+    }
+
+    function renderStudentCardsTable() {
+        const cards = readList(STUDENT_CARDS_KEY, DEFAULT_CARDS);
+        const q = (document.getElementById("cardSearchInput").value || "").trim().toLowerCase();
+
+        const filtered = cards.filter(c => {
+            const hay = `${c.cardId} ${c.fullName} ${c.username} ${c.course} ${c.yearLevel} ${c.email || ""}`.toLowerCase();
+            return !q || hay.includes(q);
+        });
+
+        const tbody = document.getElementById("studentCardsTableBody");
+        if (!filtered.length) {
+            tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-4">No matching student library cards found.</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = filtered.map(c => {
+            const active = (c.status || "ACTIVE") === "ACTIVE";
+            return `
+                <tr>
+                    <td><strong style="color: var(--sapphire-main);">${escapeHtml(c.cardId)}</strong></td>
+                    <td>
+                        <div class="fw-bold text-dark">${escapeHtml(c.fullName)}</div>
+                        <small class="text-muted">@${escapeHtml(c.username)}</small>
+                    </td>
+                    <td>
+                        <div>${escapeHtml(c.course)}</div>
+                        <small class="text-muted">${escapeHtml(c.yearLevel)}</small>
+                    </td>
+                    <td>
+                        <div class="small">${escapeHtml(c.contact || "—")}</div>
+                        <small class="text-muted">${escapeHtml(c.email || "—")}</small>
+                    </td>
+                    <td>
+                        <span class="badge ${active ? "bg-success" : "bg-danger"} rounded-pill px-3">
+                            ${active ? "ACTIVE" : "SUSPENDED"}
+                        </span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <button type="button" class="btn btn-sm btn-outline-primary rounded-pill me-1" onclick="previewCardById('${escapeHtml(c.cardId)}')">
+                            <i class="bi bi-eye"></i> Preview
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-warning rounded-pill me-1" onclick="toggleCardStatus('${escapeHtml(c.cardId)}')">
+                            <i class="bi bi-slash-circle"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill" onclick="deleteCardRecord('${escapeHtml(c.cardId)}')">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                </tr>`;
+        }).join("");
+    }
+
+    function setDefaultDates() {
         const today = new Date();
-        const due = new Date();
-        due.setDate(today.getDate() + 7);
-        document.getElementById("borrowDate").value = today.toISOString().slice(0, 10);
-        document.getElementById("returnDueDate").value = due.toISOString().slice(0, 10);
+        const due = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
+        const fmt = d => d.toISOString().slice(0, 10);
+        const bEl = document.getElementById("borrowDate");
+        const rEl = document.getElementById("returnDueDate");
+        if (bEl && !bEl.value) bEl.value = fmt(today);
+        if (rEl && !rEl.value) rEl.value = fmt(due);
     }
 
     function refreshAllViews() {
-        updateKPIs();
-        populateAvailableBookSelect();
+        refreshKpis();
+        populateBorrowDropdowns();
         renderBorrowLog();
         renderCatalogTable();
+        renderStudentCardsTable();
     }
 
-    async function loadLoggedInLibrarian() {
-        try {
-            const res = await fetch("/api/me");
-            if (!res.ok) return;
-            const me = await res.json();
-            if (me && me.fullName) {
-                document.getElementById("librarianNameNav").textContent = me.fullName;
+    /**
+     * Generates floating sky-cyan light motes in the background.
+     */
+    function initLibraryBokeh() {
+        const container = document.getElementById("bokehParticles");
+        if (!container) return;
+
+        const moteCount = 20;
+        for (let i = 0; i < moteCount; i++) {
+            const mote = document.createElement("span");
+            mote.className = "bokeh-mote";
+
+            const size = (Math.random() * 7 + 4).toFixed(1);
+            const left = (Math.random() * 100).toFixed(2);
+            const duration = (Math.random() * 14 + 12).toFixed(1);
+            const delay = (-Math.random() * 20).toFixed(1);
+            const drift = ((Math.random() - 0.5) * 70).toFixed(0);
+            const opacity = (Math.random() * 0.4 + 0.3).toFixed(2);
+
+            mote.style.width = `${size}px`;
+            mote.style.height = `${size}px`;
+            mote.style.left = `${left}%`;
+            mote.style.animationDuration = `${duration}s`;
+            mote.style.animationDelay = `${delay}s`;
+            mote.style.setProperty("--mote-drift", `${drift}px`);
+            mote.style.setProperty("--mote-opacity", opacity);
+
+            container.appendChild(mote);
+        }
+    }
+
+    /**
+     * Subtle cursor light glow & bookshelf parallax depth.
+     */
+    function initBackdropMotion() {
+        const parallaxLayer = document.getElementById("libraryParallaxLayer");
+        const glowLayer = document.getElementById("cursorGlowLayer");
+
+        window.addEventListener("mousemove", (e) => {
+            if (glowLayer) {
+                glowLayer.style.setProperty("--mouse-x", `${e.clientX}px`);
+                glowLayer.style.setProperty("--mouse-y", `${e.clientY}px`);
             }
-        } catch (e) {}
+
+            if (parallaxLayer) {
+                const xRatio = e.clientX / window.innerWidth;
+                const yRatio = e.clientY / window.innerHeight;
+                const moveX = (0.5 - xRatio) * 16;
+                const moveY = (0.5 - yRatio) * 12;
+                parallaxLayer.style.transform = `scale(1.03) translate3d(${moveX}px, ${moveY}px, 0)`;
+            }
+        });
     }
 
     window.addEventListener("storage", (e) => {
-        if (e.key === SHARED_CATALOG_KEY) {
-            books = loadStorage(SHARED_CATALOG_KEY, DEFAULT_60_BOOKS);
+        if (e.key === SHARED_CATALOG_KEY || e.key === BORROW_LOG_KEY || e.key === STUDENT_CARDS_KEY) {
             refreshAllViews();
         }
     });
 
     document.addEventListener("DOMContentLoaded", () => {
-        setDefaultBorrowDates();
-        loadLoggedInLibrarian();
-        populateBorrowerPicker();
-        renderStudentDirectory();
-        if (studentCards.length > 0) {
-            previewLibraryCard(studentCards[0].cardId);
-        }
+        initLibraryBokeh();
+        initBackdropMotion();
+        ensureSeedData();
+        setDefaultDates();
+        const cards = readList(STUDENT_CARDS_KEY, DEFAULT_CARDS);
+        if (cards.length) previewCard(cards[0]);
         refreshAllViews();
     });
 </script>
