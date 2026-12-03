@@ -5,12 +5,16 @@ import com.example.finalproj_sd1.repository.AppUserRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 
 @Configuration
 @EnableWebSecurity
@@ -42,7 +46,19 @@ public class SecurityConfig {
                         ).permitAll()
                         .requestMatchers("/BookWebCATC_Librariandashboard.html").hasRole("LIBRARIAN")
                         .requestMatchers("/BookWebCATC_Studentdashboard.html").hasRole("STUDENT")
+                        // Listahan at pagtingin ng libro: librarian at estudyante
+                        .requestMatchers(HttpMethod.GET, "/api/books", "/api/books/**").hasAnyRole("LIBRARIAN", "STUDENT")
+                        // Borrow, return, borrow log, at pag-post/edit/delete ng libro: librarian lang
+                        .requestMatchers("/api/books/**").hasRole("LIBRARIAN")
                         .anyRequest().authenticated()
+                )
+                .httpBasic(Customizer.withDefaults())
+                // Para sa /api/**, 401 ang isasagot (hindi login page)
+                .exceptionHandling(ex -> ex
+                        .defaultAuthenticationEntryPointFor(
+                                new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
+                                request -> request.getRequestURI().startsWith("/api/")
+                        )
                 )
                 .formLogin(form -> form
                         .loginPage("/BookWebCATC_LoginView.html")

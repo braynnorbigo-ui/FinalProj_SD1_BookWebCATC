@@ -10,20 +10,20 @@ public class LibraryBook {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true)
+    @Column(name = "accession_code", nullable = false, unique = true)
     private String accessionCode;
 
-    @Column(nullable = false)
+    @Column(name = "title", nullable = false)
     private String title;
 
-    @Column(nullable = false)
+    @Column(name = "author", nullable = false)
     private String author;
 
-    @Column(nullable = false)
+    @Column(name = "category", nullable = false)
     private String category;
 
-    @Column(nullable = false)
-    private String status; // "AVAILABLE" o "CHECKED OUT"
+    @Column(name = "status", nullable = false)
+    private String status; // "AVAILABLE" or "CHECKED OUT"
 
     protected LibraryBook() { }
 
@@ -33,6 +33,13 @@ public class LibraryBook {
         this.author = author;
         this.category = category;
         this.status = status;
+    }
+
+    @PrePersist
+    public void prePersist() {
+        if (this.status == null || this.status.isBlank()) {
+            this.status = "AVAILABLE";
+        }
     }
 
     public Long getId() { return id; }
