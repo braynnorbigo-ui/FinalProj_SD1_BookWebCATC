@@ -1,5 +1,6 @@
 # BookWebCATC (`FinalProj_SD1`)
 Members: BRAYN ORBIGO, JERELLE FLORES, SEAN RASHID BALIZA, JAY LAURO BASQUINAS, JADE BERNAL
+
 Full-stack Spring Boot and H2-backed online library borrowing portal for CATC students and librarians.
 
 ## Project Structure
